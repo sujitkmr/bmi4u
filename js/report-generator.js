@@ -95,7 +95,7 @@ window.GymBMIReport = (function () {
   // ---- PDF rendering --------------------------------------------
   // Builds a single-report PDF for one report definition.
 
-  async function buildPdfBytes(lastResult, reportDef, insights) {
+  async function buildPdfBytes(lastResult, reportDef) {
     const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
 
     const pdfDoc = await PDFDocument.create();
@@ -163,23 +163,6 @@ window.GymBMIReport = (function () {
     });
     y -= 8;
 
-    // Extended sections (report-insights.js). Failures here must never
-    // stop the core report from downloading.
-    if (insights && insights.sections[reportDef.id] && window.GymBMIInsights) {
-      try {
-        const res = window.GymBMIInsights.draw(page, y, {
-          pdfDoc,
-          font,
-          fontBold,
-          addPage: () => pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT])
-        }, insights.sections[reportDef.id]);
-        page = res.page;
-        y = res.y - 8;
-      } catch (err) {
-        console.error('GymBMI extended report sections failed:', err);
-      }
-    }
-
     y -= 4;
     drawText(
       'This report is a screening estimate, not a medical diagnosis.',
@@ -233,33 +216,15 @@ window.GymBMIReport = (function () {
     const lastResult = window.GymBMI.lastResult;
     const downloaded = [];
 
-    let insights = null;
-    if (window.GymBMIInsights) {
-      try {
-        insights = window.GymBMIInsights.prepare(lastResult);
-      } catch (err) {
-        console.error('GymBMI report insights failed:', err);
-      }
-    }
-
     for (let i = 0; i < reportsToBuild.length; i++) {
       const reportDef = reportsToBuild[i];
-      const pdfBytes = await buildPdfBytes(lastResult, reportDef, insights);
+      const pdfBytes = await buildPdfBytes(lastResult, reportDef);
       triggerDownload(pdfBytes, reportDef.filename);
       downloaded.push(reportDef.filename);
 
       // Stagger downloads after the current one (skip after the last).
       if (i < reportsToBuild.length - 1) {
         await sleep(DOWNLOAD_STAGGER_MS);
-      }
-    }
-
-    // Remember this report locally for the progress / trend sections.
-    if (insights) {
-      try {
-        window.GymBMIInsights.commit(insights);
-      } catch (err) {
-        console.error('GymBMI report history save failed:', err);
       }
     }
 

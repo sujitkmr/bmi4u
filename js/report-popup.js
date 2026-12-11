@@ -137,7 +137,6 @@ document.addEventListener('DOMContentLoaded', () => {
       alert('Please calculate your BMI first to generate a report.');
       return;
     }
-    if (window.GymBMIInsights) window.GymBMIInsights.prefillForm();
     modal.classList.add('is-open');
     document.body.classList.add('modal-open');
   }
