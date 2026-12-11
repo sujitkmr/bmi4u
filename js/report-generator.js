@@ -95,8 +95,22 @@ window.GymBMIReport = (function () {
   // ---- PDF rendering --------------------------------------------
   // Builds a single-report PDF for one report definition.
 
-  async function buildPdfBytes(lastResult, reportDef) {
+  async function buildPdfBytes(lastResult, reportDef, insights) {
     const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+
+    // Full multi-page report layout (report-insights.js). If anything
+    // goes wrong there, fall back to the simple one-page report below.
+    if (insights && window.GymBMIInsights) {
+      try {
+        const doc = await PDFDocument.create();
+        const f = await doc.embedFont(StandardFonts.Helvetica);
+        const fb = await doc.embedFont(StandardFonts.HelveticaBold);
+        await window.GymBMIInsights.render(doc, f, fb, reportDef.id, insights);
+        return await doc.save();
+      } catch (err) {
+        console.error('GymBMI full report layout failed, using simple report:', err);
+      }
+    }
 
     const pdfDoc = await PDFDocument.create();
     const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -216,15 +230,33 @@ window.GymBMIReport = (function () {
     const lastResult = window.GymBMI.lastResult;
     const downloaded = [];
 
+    let insights = null;
+    if (window.GymBMIInsights) {
+      try {
+        insights = window.GymBMIInsights.prepare(lastResult);
+      } catch (err) {
+        console.error('GymBMI report insights failed:', err);
+      }
+    }
+
     for (let i = 0; i < reportsToBuild.length; i++) {
       const reportDef = reportsToBuild[i];
-      const pdfBytes = await buildPdfBytes(lastResult, reportDef);
+      const pdfBytes = await buildPdfBytes(lastResult, reportDef, insights);
       triggerDownload(pdfBytes, reportDef.filename);
       downloaded.push(reportDef.filename);
 
       // Stagger downloads after the current one (skip after the last).
       if (i < reportsToBuild.length - 1) {
         await sleep(DOWNLOAD_STAGGER_MS);
+      }
+    }
+
+    // Remember this report locally for the progress / trend section.
+    if (insights) {
+      try {
+        window.GymBMIInsights.commit(insights);
+      } catch (err) {
+        console.error('GymBMI report history save failed:', err);
       }
     }
 
