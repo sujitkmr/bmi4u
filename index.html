@@ -552,6 +552,73 @@
             <span class="report-popup-field-error" id="reportEmailError"></span>
           </div>
 
+          <!-- Optional extras: all fields here may be left blank. They only
+               add extra sections to the PDF reports (report-insights.js). -->
+          <details class="report-popup-optional" id="reportOptional">
+            <summary class="report-popup-choose-title">Add more details (optional) <small>for a more detailed report</small></summary>
+            <div class="report-popup-form-row">
+              <div class="report-popup-field">
+                <label for="reportWaist">Waist (cm)</label>
+                <div class="report-popup-input">
+                  <input type="number" id="reportWaist" placeholder="e.g. 82" min="30" max="250" step="0.1" inputmode="decimal">
+                </div>
+              </div>
+              <div class="report-popup-field">
+                <label for="reportHip">Hip (cm)</label>
+                <div class="report-popup-input">
+                  <input type="number" id="reportHip" placeholder="e.g. 96" min="30" max="250" step="0.1" inputmode="decimal">
+                </div>
+              </div>
+            </div>
+            <div class="report-popup-form-row">
+              <div class="report-popup-field">
+                <label for="reportNeck">Neck (cm)</label>
+                <div class="report-popup-input">
+                  <input type="number" id="reportNeck" placeholder="e.g. 37" min="15" max="80" step="0.1" inputmode="decimal">
+                </div>
+              </div>
+              <div class="report-popup-field">
+                <label for="reportActivity">Activity level</label>
+                <div class="report-popup-input">
+                  <select id="reportActivity">
+                    <option value="">Not specified</option>
+                    <option value="sedentary">Sedentary (little exercise)</option>
+                    <option value="light">Light (1–3 days/week)</option>
+                    <option value="moderate">Moderate (3–5 days/week)</option>
+                    <option value="active">Very active (6–7 days/week)</option>
+                    <option value="extra">Extra active (physical job)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="report-popup-form-row">
+              <div class="report-popup-field">
+                <label for="reportDiet">Diet preference</label>
+                <div class="report-popup-input">
+                  <select id="reportDiet">
+                    <option value="">Not specified</option>
+                    <option value="veg">Vegetarian</option>
+                    <option value="egg">Eggetarian</option>
+                    <option value="nonveg">Non-vegetarian</option>
+                    <option value="vegan">Vegan</option>
+                  </select>
+                </div>
+              </div>
+              <div class="report-popup-field">
+                <label for="reportTargetWeight">Target weight (kg)</label>
+                <div class="report-popup-input">
+                  <input type="number" id="reportTargetWeight" placeholder="e.g. 70" min="20" max="500" step="0.1" inputmode="decimal">
+                </div>
+              </div>
+            </div>
+            <div class="report-popup-field">
+              <label for="reportTargetDate">Target date</label>
+              <div class="report-popup-input">
+                <input type="date" id="reportTargetDate">
+              </div>
+            </div>
+          </details>
+
           <div class="report-popup-pricebox">
             <div class="pricebox-value">
               <span class="price-was">₹1,499</span>
@@ -599,6 +666,7 @@
 <script src="js/patient-info-section.js"></script>
 <script src="js/bmi-summary-section.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="js/report-insights.js"></script>
 <script src="js/report-generator.js"></script>
 <script src="js/report-popup.js"></script>
 <script src="js/faq-accordion.js"></script>

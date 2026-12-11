@@ -248,7 +248,13 @@ document.addEventListener('DOMContentLoaded', () => {
       water: water.toFixed(1),
       goal: sumGoal.textContent,
       age,
-      dob: dobValue
+      dob: dobValue,
+      // Extra raw values (always metric) used by the extended
+      // report sections in report-insights.js.
+      heightCm: Math.round(heightCm * 10) / 10,
+      weightKg: Math.round(weightKg * 10) / 10,
+      gender,
+      categoryKey: category.key
     };
 
     document.getElementById('bmiPreview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });

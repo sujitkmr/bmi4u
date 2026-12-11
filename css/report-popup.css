@@ -601,3 +601,34 @@ body.modal-open {
     animation: none;
   }
 }
+
+/* ---- Optional extra details (collapsed by default) ----------
+   Reuses the existing field/input styles; only adds what a
+   <details>/<select> needs to match them. */
+.report-popup-optional {
+  margin-bottom: 14px;
+}
+
+.report-popup-optional > summary {
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.report-popup-optional[open] > summary {
+  margin-bottom: 12px;
+}
+
+.report-popup-optional > .report-popup-field {
+  margin-bottom: 14px;
+}
+
+.report-popup-input select {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--rp-ink);
+  background: transparent;
+}
