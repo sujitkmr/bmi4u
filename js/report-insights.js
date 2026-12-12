@@ -40,26 +40,31 @@ window.GymBMIInsights = (function () {
   const CONTENT_BOTTOM = FOOTER_H + 14;
 
   // ---- palette (matches the site's colours) -----------------------
+  // Premium palette: deep navy + gold, with muted semantic colours.
   const C = {
-    navy: [0.07, 0.23, 0.48],       // #123a7a (logo)
-    ink: [0.07, 0.09, 0.15],        // #111827
-    body: [0.22, 0.25, 0.32],       // #374151
-    muted: [0.42, 0.45, 0.50],      // #6b7280
-    rule: [0.85, 0.87, 0.90],
-    soft: [0.97, 0.98, 0.99],
-    tint: [0.93, 0.96, 1.0],
+    navy: [0.043, 0.122, 0.227],    // #0B1F3A
+    navy2: [0.086, 0.196, 0.361],   // #16325C
+    gold: [0.788, 0.635, 0.153],    // #C9A227
+    goldSoft: [0.984, 0.965, 0.898],
+    ink: [0.075, 0.094, 0.137],
+    body: [0.239, 0.259, 0.302],
+    muted: [0.455, 0.471, 0.502],
+    rule: [0.878, 0.871, 0.847],
+    soft: [0.980, 0.976, 0.965],
+    tint: [0.984, 0.965, 0.898],
     white: [1, 1, 1],
-    blue: [0.15, 0.39, 0.92],       // #2563eb
-    green: [0.09, 0.64, 0.29],      // #16a34a
-    orange: [0.92, 0.35, 0.05],     // #ea580c
-    red: [0.86, 0.15, 0.15],
-    track: [0.90, 0.91, 0.93]
+    blue: [0.086, 0.196, 0.361],    // accent = navy2
+    teal: [0.165, 0.498, 0.478],    // #2A7F7A
+    green: [0.180, 0.545, 0.341],   // #2E8B57
+    orange: [0.816, 0.549, 0.173],  // #D08C2C
+    red: [0.722, 0.227, 0.227],     // #B83A3A
+    track: [0.918, 0.910, 0.890]
   };
   const CAT = {
-    underweight: { label: 'Underweight', color: C.blue, bg: [0.86, 0.92, 1.0] },
-    normal: { label: 'Healthy Weight', color: C.green, bg: [0.86, 0.99, 0.91] },
-    overweight: { label: 'Overweight', color: C.orange, bg: [1.0, 0.93, 0.84] },
-    obese: { label: 'Obese', color: C.red, bg: [1.0, 0.89, 0.89] }
+    underweight: { label: 'Underweight', color: [0.231, 0.431, 0.647], bg: [0.918, 0.941, 0.969] },
+    normal: { label: 'Healthy Weight', color: C.green, bg: [0.910, 0.957, 0.929] },
+    overweight: { label: 'Overweight', color: C.orange, bg: [0.988, 0.949, 0.886] },
+    obese: { label: 'Obese', color: C.red, bg: [0.973, 0.918, 0.918] }
   };
   const CAT_ORDER = ['underweight', 'normal', 'overweight', 'obese'];
 
@@ -222,6 +227,7 @@ window.GymBMIInsights = (function () {
     const { rgb } = window.PDFLib;
     const col = (c) => rgb(c[0], c[1], c[2]);
     const L = { page: null, y: 0 };
+    const setTitle = (t) => { title = t; };
 
     function text(str, x, y, size, opts = {}) {
       L.page.drawText(safe(str), { x, y, size, font: opts.bold ? bold : font, color: col(opts.color || C.ink) });
@@ -256,18 +262,27 @@ window.GymBMIInsights = (function () {
       L.page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: t, color: col(c) });
     }
 
+    // The BMI4U wordmark: identical on every page of every report.
+    function drawLogo(x, baseline) {
+      const size = 22;
+      const wB = width('BMI', size, true);
+      const w4 = width('4U', size, true);
+      text('BMI', x, baseline, size, { bold: true, color: C.white });
+      text('4U', x + wB, baseline, size, { bold: true, color: C.gold });
+      rect(x + wB + 1, baseline - 4.5, w4 - 2, 1.6, C.gold);
+    }
+
     function newPage() {
       L.page = pdfDoc.addPage([PW, PH]);
       // header band
       rect(0, PH - HEADER_H, PW, HEADER_H, C.navy);
-      rect(0, PH - HEADER_H - 3, PW, 3, C.green);
-      text('BMI', M, PH - 38, 22, { bold: true, color: C.white });
-      text('4U', M + width('BMI', 22, true), PH - 38, 22, { bold: true, color: [0.55, 0.85, 0.65] });
-      text('Personal Health Report  ·  bmi4u.com', M, PH - 54, 8.5, { color: [0.80, 0.86, 0.95] });
+      rect(0, PH - HEADER_H - 2.5, PW, 2.5, C.gold);
+      drawLogo(M, PH - 38);
+      text('PERSONAL HEALTH REPORT  ·  BMI4U.COM', M, PH - 55, 7.5, { bold: true, color: [0.72, 0.76, 0.84] });
       const t = title.toUpperCase();
       text(t, PW - M - width(t, 13, true), PH - 36, 13, { bold: true, color: C.white });
       const ds = `Date & time: ${stamp}`;
-      text(ds, PW - M - width(ds, 8.5), PH - 54, 8.5, { color: [0.80, 0.86, 0.95] });
+      text(ds, PW - M - width(ds, 8.5), PH - 54, 8.5, { color: [0.72, 0.76, 0.84] });
       L.y = CONTENT_TOP;
     }
     function ensure(h) { if (L.y - h < CONTENT_BOTTOM) newPage(); }
@@ -281,6 +296,7 @@ window.GymBMIInsights = (function () {
         text(`Report ID: ${meta.reportId}  ·  Generated: ${meta.generated}`, M, FOOTER_H - 25, 7.5, { color: C.muted });
         const pg = `Page ${i + 1} of ${pages.length}`;
         text(pg, PW - M - width(pg, 8, true), FOOTER_H - 14, 8, { bold: true, color: C.navy });
+        rect(M, FOOTER_H - 2, 40, 2, C.gold);
       });
     }
 
@@ -288,7 +304,7 @@ window.GymBMIInsights = (function () {
     function section(title, subtitle) {
       ensure(150); // keep a heading together with the start of its content
       L.y -= 6;
-      rect(M, L.y - 14, 3.5, 15, C.blue);
+      rect(M, L.y - 14, 3.5, 15, C.gold);
       text(title, M + 11, L.y - 12, 13, { bold: true, color: C.navy });
       L.y -= 22;
       if (subtitle) {
@@ -415,7 +431,7 @@ window.GymBMIInsights = (function () {
       const drawRow = (cells, kind) => {
         const isHead = kind === 'head';
         const lines = cells.map((cell, i) => wrap(cell, size, ws[i] - 16, isHead || kind === 'hl'));
-        const h = Math.max(...lines.map((l) => l.length)) * 11.5 + 11;
+        const h = Math.max(isHead ? 0 : (opts.minRowH || 0), Math.max(...lines.map((l) => l.length)) * 11.5 + 11);
         if (L.y - h < CONTENT_BOTTOM) { newPage(); if (!isHead && opts.repeatHead !== false) drawRow(head, 'head'); }
         if (isHead) rect(M, L.y - h, W, h, C.navy);
         else if (kind === 'hl') rect(M, L.y - h, W, h, opts.hlColor || C.tint);
@@ -506,7 +522,112 @@ window.GymBMIInsights = (function () {
       L.y -= h + 14;
     }
 
-    return { L, newPage, ensure, footers, section, para, bullets, patientStrip, hero, tiles, table, callout, stackBar, progressBar, trendChart };
+    // --- charts ---
+    // Filled ring segment (angles in degrees, clockwise from 12 o'clock).
+    function ring(cx, cy, rO, rI, a0, a1, colr) {
+      if (a1 - a0 <= 0.01) return;
+      const steps = Math.max(2, Math.ceil((a1 - a0) / 3));
+      const pt = (r, a) => {
+        const rad = (a - 90) * Math.PI / 180;
+        return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+      };
+      let d = '';
+      for (let i = 0; i <= steps; i++) {
+        const [x, y] = pt(rO, a0 + (a1 - a0) * i / steps);
+        d += `${i ? 'L' : 'M'}${x.toFixed(2)} ${(-y).toFixed(2)} `;
+      }
+      for (let i = steps; i >= 0; i--) {
+        const [x, y] = pt(rI, a0 + (a1 - a0) * i / steps);
+        d += `L${x.toFixed(2)} ${(-y).toFixed(2)} `;
+      }
+      L.page.drawSvgPath(d + 'Z', { x: 0, y: 0, color: col(colr) });
+    }
+
+    // Donut with centre label and a legend on the right.
+    // parts: [[label, value, color, detail]]
+    function donut(parts, big, small, opts = {}) {
+      const h = opts.height || 136;
+      ensure(h + 10);
+      const total = parts.reduce((t, p) => t + p[1], 0) || 1;
+      const cx = M + 72, cy = L.y - h / 2;
+      const rO = 56, rI = 36;
+      let a = 0;
+      ring(cx, cy, rO, rI, 0, 360, C.track);
+      parts.forEach((p) => { const sweep = (p[1] / total) * 360; ring(cx, cy, rO, rI, a, a + sweep - (parts.length > 1 ? 0.8 : 0), p[2]); a += sweep; });
+      text(big, cx - width(big, 13, true) / 2, cy - 2, 13, { bold: true, color: C.navy });
+      text(small, cx - width(small, 7, true) / 2, cy - 13, 7, { bold: true, color: C.muted });
+      const lx = M + 160;
+      const rowH = Math.min(24, (h - 16) / parts.length);
+      let ly = L.y - (h - parts.length * rowH) / 2;
+      parts.forEach((p) => {
+        rect(lx, ly - 11, 9, 9, p[2]);
+        text(p[0], lx + 16, ly - 10, 9.5, { bold: true, color: C.ink });
+        const pct = `${Math.round((p[1] / total) * 100)}%`;
+        text(pct, lx + 150, ly - 10, 9.5, { bold: true, color: C.navy });
+        if (p[3]) text(p[3], lx + 195, ly - 10, 9, { color: C.body });
+        line(lx, ly - rowH + 6, M + W, ly - rowH + 6, C.rule, 0.4);
+        ly -= rowH;
+      });
+      L.y -= h + 12;
+    }
+
+    // Horizontal bar chart. rows: [{label, sub, value, display, color}]
+    function hbars(rows, opts = {}) {
+      const labelW = opts.labelW || 150;
+      const rowH = rows.some((r) => r.sub) ? 30 : 22;
+      const h = rows.length * rowH + 16;
+      ensure(h + 10);
+      rect(M, L.y - h, W, h, C.white, C.rule);
+      const x0 = M + labelW, x1 = M + W - 70;
+      const max = opts.max || Math.max(...rows.map((r) => r.value)) * 1.05;
+      const min = opts.min || 0;
+      let y = L.y - 8;
+      rows.forEach((r) => {
+        const mid = y - rowH / 2;
+        text(fit(r.label, 9, labelW - 20, true), M + 12, r.sub ? mid + 1 : mid - 3, 9, { bold: true, color: C.ink });
+        if (r.sub) text(fit(r.sub, 7.5, labelW - 20), M + 12, mid - 9, 7.5, { color: C.muted });
+        rect(x0, mid - 5, x1 - x0, 10, C.track);
+        const bw = Math.max(2, ((Math.max(min, r.value) - min) / (max - min)) * (x1 - x0));
+        rect(x0, mid - 5, Math.min(bw, x1 - x0), 10, r.color || C.navy2);
+        text(r.display, x1 + 8, mid - 3, 9, { bold: true, color: r.color === C.gold ? C.navy : C.ink });
+        y -= rowH;
+      });
+      if (opts.marker) {
+        const mx = x0 + ((opts.marker.value - min) / (max - min)) * (x1 - x0);
+        line(mx, L.y - 6, mx, L.y - h + 6, C.gold, 1.4);
+        const t = opts.marker.label;
+        text(t, Math.min(x1 - width(t, 7, true), mx + 3), L.y - h + 8, 7, { bold: true, color: C.gold });
+      }
+      L.y -= h + 14;
+    }
+
+    // Vertical column chart. cols: [{label, value, display, color}]
+    function columns(cols, opts = {}) {
+      const h = opts.height || 150;
+      ensure(h + 10);
+      rect(M, L.y - h, W, h, C.white, C.rule);
+      const top = L.y - 24, bottom = L.y - h + 30;
+      const max = opts.max || Math.max(...cols.map((c) => c.value)) || 1;
+      const slot = (W - 40) / cols.length;
+      const bw = Math.min(34, slot * 0.55);
+      if (opts.goal) {
+        const gy = bottom + (opts.goal.value / max) * (top - bottom);
+        line(M + 14, gy, M + W - 14, gy, C.gold, 1);
+        text(opts.goal.label, M + 16, gy + 3, 7, { bold: true, color: C.gold });
+      }
+      line(M + 14, bottom, M + W - 14, bottom, C.rule, 0.8);
+      cols.forEach((c, i) => {
+        const cx = M + 20 + slot * i + slot / 2;
+        const bh = (c.value / max) * (top - bottom);
+        rect(cx - bw / 2, bottom, bw, Math.max(1, bh), c.color || C.navy2);
+        text(c.display, cx - width(c.display, 7.5, true) / 2, bottom + bh + 4, 7.5, { bold: true, color: C.ink });
+        text(c.label, cx - width(c.label, 7.5) / 2, bottom - 12, 7.5, { color: C.muted });
+        if (c.sub) text(c.sub, cx - width(c.sub, 6.5) / 2, bottom - 21, 6.5, { color: C.muted });
+      });
+      L.y -= h + 14;
+    }
+
+    return { L, setTitle, prim: { text, rect, line, width, fit, wrap }, newPage, ensure, footers, donut, hbars, columns, section, para, bullets, patientStrip, hero, tiles, table, callout, stackBar, progressBar, trendChart };
   }
 
   // ---- report builders --------------------------------------------------
@@ -551,6 +672,11 @@ window.GymBMIInsights = (function () {
       D.table(['Formula', 'About this formula', 'Ideal weight', 'You vs ideal'],
         c.ibw.map(([n, v, note]) => [n, note, `${f1(v)} kg`, `${signed(c.w - v)} kg`]),
         [0.27, 0.43, 0.15, 0.15], { align: ['l', 'l', 'r', 'r'] });
+      const vals = c.ibw.map((x) => x[1]).concat([c.w]);
+      D.para('Your current weight (gold) compared with each ideal-weight estimate:', { size: 9.2, after: 4 });
+      D.hbars(c.ibw.map(([n, v]) => ({ label: n, value: v, display: `${f1(v)} kg`, color: C.navy2 }))
+        .concat([{ label: 'Your weight', value: c.w, display: `${f1(c.w)} kg`, color: C.gold }]),
+        { min: Math.floor((Math.min(...vals) * 0.7) / 5) * 5, max: Math.max(...vals) * 1.04 });
     } else {
       D.table(['Reference', 'Ideal weight'], [['BMI 22 (mid healthy range)', `${f1(c.ibw[4][1])} kg`]], [0.7, 0.3], { align: ['l', 'r'] });
       D.para('The classic ideal-weight formulas are designed for heights of 152 cm (5 ft) and above, so only the BMI-based value is shown.', { size: 8.5, color: C.muted });
@@ -619,11 +745,9 @@ window.GymBMIInsights = (function () {
       { label: 'Recommended Daily Calories', value: `${fmtInt(c.maintain)} kcal`, note: 'Calories to keep your current weight with light activity (exercise 1-3 days a week).' },
       { label: 'Goal', value: goal, note: c.minor ? 'For under-18s the focus is healthy growth, not calorie cutting.' : `Based on your BMI category (${CAT[c.catKey].label}).`, color: CAT[c.catKey].color }
     ]);
-    D.para('Your calorie needs depend on how active you are. Find the row that best matches your week:', { size: 9.2 });
-    const bmrN = c.bmr;
-    D.table(['Activity level', 'What it looks like', 'Calories / day'],
-      ACTIVITY.map((a) => [a[1], a[2], `${fmtInt(r10(bmrN * a[3]))} kcal`]),
-      [0.28, 0.47, 0.25], { align: ['l', 'l', 'r'], highlight: 1 });
+    D.para('Calories needed to keep your weight at each activity level. Your report assumes light activity (gold); find the bar that best matches your week.', { size: 9.2, after: 4 });
+    D.hbars(ACTIVITY.map((a, i) => ({ label: a[1], sub: a[2], value: c.bmr * a[3], display: `${fmtInt(r10(c.bmr * a[3]))} kcal`, color: i === 1 ? C.gold : C.navy2 })),
+      { labelW: 170, min: 0, marker: { value: c.target, label: `Your target ${fmtInt(c.target)}` } });
 
     D.section('Daily Nutrition Targets', c.minor
       ? 'Balanced targets to support healthy growth. No calorie cut is applied for under-18s.'
@@ -638,9 +762,13 @@ window.GymBMIInsights = (function () {
       { label: 'Fibre', value: `${r0(c.fibre)} g +`, note: 'Aids digestion, controls blood sugar and keeps you full. Found in vegetables, fruit, dal and whole grains.', color: C.green },
       { label: 'Water', value: `${f1(c.water)} L`, note: 'Your daily water goal. Drink more on hot days and when you exercise.' }
     ]);
-    D.ensure(50);
+    D.ensure(170);
     D.para('How your calorie target splits between the three main nutrients:', { size: 9.2, after: 4 });
-    D.stackBar([['Protein', c.protein * 4, C.blue], ['Carbs', c.carbs * 4, C.green], ['Fat', c.fat * 9, C.orange]]);
+    D.donut([
+      ['Protein', c.protein * 4, C.navy2, `${r0(c.protein)} g a day`],
+      ['Carbohydrates', c.carbs * 4, C.teal, `${r0(c.carbs)} g a day`],
+      ['Fat', c.fat * 9, C.gold, `${r0(c.fat)} g a day`]
+    ], fmtInt(c.target), 'KCAL / DAY');
 
     D.section('Limits to Watch', 'Daily upper limits recommended by the World Health Organization.');
     D.tiles([
@@ -668,10 +796,15 @@ window.GymBMIInsights = (function () {
     D.table(['Meal', 'Time', 'Calories', 'Vegetarian option', 'Non-veg / egg option'],
       MEALS.map((m) => [m[0], m[1], `${fmtInt(r10(c.target * m[2]))} kcal`, m[3], m[4]]),
       [0.14, 0.11, 0.12, 0.315, 0.315], { align: ['l', 'l', 'r', 'l', 'l'] });
+    D.para('How your daily calories are spread across the day:', { size: 9.2, after: 4 });
+    const mealColors = [C.navy2, C.teal, C.gold, [0.553, 0.616, 0.710], C.orange];
+    D.donut(MEALS.map((m, i) => [m[0], c.target * m[2], mealColors[i], `${fmtInt(r10(c.target * m[2]))} kcal at ${m[1]}`]), fmtInt(c.target), 'KCAL / DAY', { height: 140 });
 
     D.section('Water Schedule', 'Sip water through the day rather than all at once. Buttermilk, lemon water and unsweetened drinks also count.');
     const per = r10((c.water * 1000) / WATER.length);
-    D.table(WATER, [WATER.map(() => `${per} ml`)], WATER.map(() => 1 / WATER.length), { align: WATER.map(() => 'c') });
+    let cum = 0;
+    D.columns(WATER.map((t) => { cum += per; return { label: t, sub: `+${per} ml`, value: cum, display: `${(cum / 1000).toFixed(1)} L`, color: cum >= c.water * 1000 - 5 ? C.gold : C.teal }; }),
+      { max: Math.max(cum, c.water * 1000) * 1.1, goal: { value: c.water * 1000, label: `Daily goal ${f1(c.water)} L` }, height: 150 });
 
     if (!isNaN(c.bodyFat)) {
       const male = c.g === 'male';
@@ -682,6 +815,10 @@ window.GymBMIInsights = (function () {
       let idx = bands.findIndex((b) => bf <= b[2]);
       if (idx < 0) idx = bands.length - 1;
       D.section('Body Composition', 'What your weight is made of. Body fat here is an estimate; a body-fat scale or DEXA scan gives a more exact figure.');
+      D.donut([
+        ['Fat mass', c.fatMass, C.gold, `${f1(c.fatMass)} kg`],
+        ['Lean mass', c.leanMass, C.navy2, `${f1(c.leanMass)} kg`]
+      ], `${bf}%`, 'BODY FAT', { height: 120 });
       D.tiles([
         { label: 'Fat Mass', value: `${f1(c.fatMass)} kg`, note: 'Stored fat. Some is essential for hormones and organ protection; excess raises health risk.', color: C.orange },
         { label: 'Lean Mass', value: `${f1(c.leanMass)} kg`, note: 'Muscle, bone, organs and water. Strength training and enough protein help protect it.', color: C.green },
@@ -699,14 +836,120 @@ window.GymBMIInsights = (function () {
     ]);
   }
 
-  const TITLES = { bmi: 'BMI Analysis Report', diet: 'Diet & Nutrition Report', chart: 'Diet Chart' };
+  // ---- Diet Tracker (printable, downloaded with the Diet Chart) ----------
+  function buildTracker(D, c) {
+    const P = D.prim;
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    // Page 1: weekly habit tracker
+    D.newPage();
+    D.patientStrip(patientCells(c));
+    D.section('Weekly Diet & Habit Tracker', 'Print this page each week. Tick a box when you complete the item that day. Aim for at least 5 ticks in every row.');
+    P.text('Week starting:  ____ / ____ / ________', M, D.L.y - 10, 9.5, { bold: true, color: C.navy });
+    P.text(`Daily calorie target: ${fmtInt(c.target)} kcal`, M + W - P.width(`Daily calorie target: ${fmtInt(c.target)} kcal`, 9.5, true), D.L.y - 10, 9.5, { bold: true, color: C.gold });
+    D.L.y -= 24;
+    const rows = MEALS.map((m) => [m[0], `${fmtInt(r10(c.target * m[2]))} kcal · ${m[1]}`])
+      .concat([
+        ['Water', `${f1(c.water)} L (8 glasses)`],
+        ['Fruit & vegetables', '5 portions'],
+        ['Exercise', '30+ minutes'],
+        ['No sugary drinks / junk', 'Skipped today'],
+        ['Sleep', '7-8 hours']
+      ]);
+    const labelW = 170, dayW = (W - labelW) / 7, rowH = 34;
+    const gridH = 26 + rows.length * rowH;
+    D.ensure(gridH + 10);
+    let y = D.L.y;
+    P.rect(M, y - 26, W, 26, C.navy);
+    P.text('ITEM', M + 10, y - 17, 8.5, { bold: true, color: C.white });
+    DAYS.forEach((d, i) => P.text(d, M + labelW + i * dayW + dayW / 2 - P.width(d, 8.5, true) / 2, y - 17, 8.5, { bold: true, color: C.white }));
+    y -= 26;
+    rows.forEach((r, ri) => {
+      if (ri % 2) P.rect(M, y - rowH, W, rowH, C.soft);
+      P.text(r[0], M + 10, y - 15, 9.5, { bold: true, color: C.ink });
+      P.text(r[1], M + 10, y - 26, 7.5, { color: C.muted });
+      DAYS.forEach((d, i) => {
+        const bx = M + labelW + i * dayW + dayW / 2 - 7;
+        P.rect(bx, y - rowH / 2 - 7, 14, 14, C.white, [0.70, 0.70, 0.68]);
+      });
+      P.line(M, y - rowH, M + W, y - rowH, C.rule, 0.5);
+      y -= rowH;
+    });
+    P.rect(M, y, W, gridH, null, C.rule);
+    D.L.y = y - 16;
+    D.para('Tip: keep this sheet on your fridge. Ticking boxes every day builds habits faster than relying on memory.', { size: 8.5, color: C.muted });
+
+    // Page 2: weight log + graph to fill in
+    D.newPage();
+    D.section('12-Week Weight Log', 'Weigh yourself once a week, on the same day and time, before breakfast. Write the result below and mark it on the graph.');
+    const goal = c.w > c.maxHealthy ? c.maxHealthy : c.w < c.minHealthy ? c.minHealthy : c.w;
+    const weekly = c.minor ? 0 : c.w > c.maxHealthy ? -0.5 : c.w < c.minHealthy ? 0.25 : 0;
+    D.tiles([
+      { label: 'Starting Weight', value: `${f1(c.w)} kg`, note: `Recorded on ${fmtDate(c.now)}.`, color: C.navy2 },
+      { label: 'Goal Weight', value: `${f1(goal)} kg`, note: c.minor ? 'Discuss any goal with your doctor.' : goal === c.w ? 'Stay within 1 kg of your current weight.' : 'The nearest edge of your healthy weight range.', color: C.gold },
+      { label: 'Weekly Target', value: weekly ? `${signed(weekly)} kg` : 'Hold steady', note: weekly ? 'A safe, steady pace you can keep up.' : 'Keep your weight stable week to week.', color: C.teal }
+    ]);
+    const logRows = [];
+    for (let i = 0; i <= 12; i++) {
+      const due = addDays(c.now, i * 7);
+      const exp = weekly ? Math.max(Math.min(c.w + weekly * i, Math.max(c.w, goal)), Math.min(c.w, goal)) : c.w;
+      logRows.push([i === 0 ? 'Start' : `Week ${i}`, fmtDate(due), `${f1(exp)} kg`, i === 0 ? `${f1(c.w)} kg` : '', i === 0 ? f1(c.bmi) : '', '']);
+    }
+    D.table(['Week', 'Weigh-in date', 'Target', 'My weight', 'BMI', 'Notes'], logRows, [0.12, 0.2, 0.14, 0.16, 0.1, 0.28], { align: ['l', 'l', 'r', 'c', 'c', 'l'] });
+
+    // Page 3: plot-your-weight graph + daily food diary
+    D.newPage();
+    D.section('Plot Your Progress', 'Mark a dot for each weekly weigh-in and join the dots. The gold line is your target path.');
+    const gh = 220;
+    let gy = D.L.y;
+    P.rect(M, gy - gh, W, gh, C.white, C.rule);
+    const left = M + 44, right = M + W - 14, top = gy - 16, bottom = gy - gh + 30;
+    const lo = Math.floor(Math.min(c.w, goal) - 3), hi = Math.ceil(Math.max(c.w, goal) + 3);
+    const steps = hi - lo;
+    for (let k = 0; k <= steps; k++) {
+      const yy = bottom + (k / steps) * (top - bottom);
+      P.line(left, yy, right, yy, k % 2 ? [0.94, 0.93, 0.91] : C.rule, 0.5);
+      if (k % 2 === 0 || steps <= 10) P.text(String(lo + k), left - 8 - P.width(String(lo + k), 7.5), yy - 3, 7.5, { color: C.muted });
+    }
+    for (let i = 0; i <= 12; i++) {
+      const xx = left + (i / 12) * (right - left);
+      P.line(xx, bottom, xx, top, [0.94, 0.93, 0.91], 0.5);
+      const t = i === 0 ? 'Start' : `W${i}`;
+      P.text(t, xx - P.width(t, 7.5) / 2, bottom - 13, 7.5, { color: C.muted });
+    }
+    const yFor = (v) => bottom + ((v - lo) / steps) * (top - bottom);
+    const endW = weekly ? Math.max(Math.min(c.w + weekly * 12, Math.max(c.w, goal)), Math.min(c.w, goal)) : c.w;
+    P.line(left, yFor(c.w), right, yFor(endW), C.gold, 1.6);
+    D.L.page.drawCircle({ x: left, y: yFor(c.w), size: 3.5, color: window.PDFLib.rgb(C.navy2[0], C.navy2[1], C.navy2[2]) });
+    P.text('kg', M + 10, gy - 14, 7.5, { bold: true, color: C.muted });
+    D.L.y -= gh + 16;
+
+    D.section('Daily Food Diary', 'Write down everything you eat and drink for one day. Print extra copies as needed.');
+    D.table(['Meal', 'Time', 'What I ate and drank', 'Approx. kcal'],
+      MEALS.map((m) => [m[0], '', '', `/ ${fmtInt(r10(c.target * m[2]))}`]).concat([['Total', '', '', `/ ${fmtInt(c.target)}`]]),
+      [0.18, 0.12, 0.5, 0.2], { align: ['l', 'l', 'l', 'r'], highlight: MEALS.length, minRowH: 40 });
+    D.ensure(30);
+    const wy = D.L.y;
+    P.text('Water glasses:', M, wy - 10, 9.5, { bold: true, color: C.navy });
+    for (let i = 0; i < 8; i++) D.L.page.drawCircle({ x: M + 92 + i * 22, y: wy - 7, size: 7, borderColor: window.PDFLib.rgb(C.teal[0], C.teal[1], C.teal[2]), borderWidth: 1 });
+    P.text('Energy today:  Low   /   OK   /   Great', M + 290, wy - 10, 9.5, { bold: true, color: C.navy });
+    D.L.y -= 28;
+  }
+
+  const TITLES = { bmi: 'BMI Analysis Report', diet: 'Diet & Nutrition Report', chart: 'Diet Chart', tracker: 'Diet Tracker' };
 
   async function render(pdfDoc, font, bold, id, insights) {
     const c = insights.calc;
     const D = createLayout(pdfDoc, font, bold, TITLES[id] || 'Health Report', fmtDateTime(c.now));
     if (id === 'bmi') buildBmi(D, c);
     else if (id === 'diet') buildDiet(D, c);
-    else buildChart(D, c);
+    else if (id === 'tracker') buildTracker(D, c);
+    else {
+      buildChart(D, c);
+      // Diet tracker pages follow the chart in the same PDF.
+      D.setTitle(TITLES.tracker);
+      buildTracker(D, c);
+    }
     const info = c.info || {};
     D.footers({ reportId: info.reportId || '—', generated: fmtDateTime(c.now) });
   }
