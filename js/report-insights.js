@@ -340,18 +340,21 @@ window.GymBMIInsights = (function () {
     }
 
     function patientStrip(cells) {
-      // cells: [[label, value], ...] 8 items -> 4 columns x 2 rows
+      // Row 1: 4 equal columns. Row 2: Mobile | Email (2 columns wide) | Report date & time.
       const h = 82;
       ensure(h + 10);
       rect(M, L.y - h, W, h, C.soft, C.rule);
       const cw = W / 4;
-      cells.forEach(([label, value], i) => {
-        const cx = M + (i % 4) * cw + 12;
-        const cy = L.y - 10 - Math.floor(i / 4) * 41;
+      const layout = [[0, 1], [1, 1], [2, 1], [3, 1], [0, 1], [1, 2], [3, 1]];
+      cells.slice(0, 7).forEach(([label, value], i) => {
+        const [colIdx, span] = layout[i];
+        const cx = M + colIdx * cw + 12;
+        const cy = L.y - 10 - (i < 4 ? 0 : 41);
         text(label.toUpperCase(), cx, cy - 7, 7, { bold: true, color: C.muted });
-        text(fit(value, 9.5, cw - 18, true), cx, cy - 20, 9.5, { bold: true, color: C.ink });
+        text(fit(value, 9.5, cw * span - 18, true), cx, cy - 20, 9.5, { bold: true, color: C.ink });
       });
-      for (let k = 1; k < 4; k++) line(M + k * cw, L.y - 8, M + k * cw, L.y - h + 8, C.rule, 0.5);
+      for (let k = 1; k < 4; k++) line(M + k * cw, L.y - 6, M + k * cw, L.y - h / 2 - 1, C.rule, 0.5);
+      [1, 3].forEach((k) => line(M + k * cw, L.y - h / 2 + 1, M + k * cw, L.y - h + 6, C.rule, 0.5));
       line(M + 8, L.y - h / 2, M + W - 8, L.y - h / 2, C.rule, 0.5);
       L.y -= h + 14;
     }
@@ -366,22 +369,32 @@ window.GymBMIInsights = (function () {
     function scaleBar(x, yTop, w, bmi) {
       const lo = 15, hi = 40, cuts = [15, 18.5, 25, 30, 40];
       const xFor = (v) => x + ((Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * w;
-      const barH = 10;
-      const mx = xFor(bmi);
-      const lbl = `You: ${f1(bmi)}`;
-      const lw = width(lbl, 8.5, true);
-      text(lbl, Math.min(x + w - lw, Math.max(x, mx - lw / 2)), yTop - 9, 8.5, { bold: true, color: C.ink });
-      const by = yTop - 22;
+      const barH = 16;
+      const by = yTop - 20;                 // top edge of the bar
+      // segments with their names inside, in white
       CAT_ORDER.forEach((k, i) => {
         const x0 = xFor(cuts[i]), x1 = xFor(cuts[i + 1]);
         rect(x0, by - barH, x1 - x0, barH, CAT[k].color);
-        const nm = k === 'normal' ? 'Healthy' : CAT[k].label;
-        text(nm, (x0 + x1) / 2 - width(nm, 7.5) / 2, by - barH - 10, 7.5, { color: C.muted });
+        const nm = k === 'normal' ? 'Healthy' : k === 'underweight' ? 'Under' : CAT[k].label;
+        if (width(nm, 7.5, true) + 6 < x1 - x0) text(nm, (x0 + x1) / 2 - width(nm, 7.5, true) / 2, by - barH + 5, 7.5, { bold: true, color: C.white });
       });
-      [18.5, 25, 30].forEach((v) => { const t = String(v); text(t, xFor(v) - width(t, 7) / 2, by - barH - 19, 7, { color: C.muted }); });
-      L.page.drawCircle({ x: mx, y: by + 3, size: 3.2, color: col(C.ink) });
-      line(mx, by + 3, mx, by - barH - 1, C.ink, 2);
-      return 22 + barH + 22;
+      // boundary values under the bar, exactly at each boundary
+      [18.5, 25, 30].forEach((v) => {
+        const t = String(v);
+        line(xFor(v), by - barH, xFor(v), by - barH - 3, C.muted, 0.6);
+        text(t, xFor(v) - width(t, 7) / 2, by - barH - 11, 7, { color: C.muted });
+      });
+      // marker: label above, triangle-like pin and a line through the bar
+      const mx = xFor(bmi);
+      const lbl = `You: ${f1(bmi)}`;
+      const lw = width(lbl, 8.5, true);
+      const lx = Math.min(x + w - lw, Math.max(x, mx - lw / 2));
+      text(lbl, lx, yTop - 5, 8.5, { bold: true, color: C.ink });
+      // pin sits above the bar and a notch below it, so segment labels stay readable
+      line(mx, by + 6, mx, by + 0.5, C.ink, 1.8);
+      L.page.drawCircle({ x: mx, y: by + 6, size: 2.6, color: col(C.ink) });
+      line(mx, by - barH - 0.5, mx, by - barH - 5, C.ink, 1.8);
+      return 20 + barH + 18;
     }
 
     function hero(c) {
@@ -657,6 +670,8 @@ window.GymBMIInsights = (function () {
     D.patientStrip(patientCells(c));
     D.section('Your BMI Result', 'Body Mass Index (BMI) compares your weight with your height. It is the standard first check doctors use to screen for weight-related health risk.');
     D.hero(c);
+    const risk = RISK[c.catKey];
+    D.callout(`Health risk: ${risk[0]}`, risk[1], CAT[c.catKey].color, CAT[c.catKey].bg);
 
     let gapNote;
     if (c.w > c.maxHealthy) gapNote = `You are about ${f1(c.w - c.maxHealthy)} kg above this range. Reaching it lowers weight-related risk.`;
@@ -688,9 +703,7 @@ window.GymBMIInsights = (function () {
       D.para('The classic ideal-weight formulas are designed for heights of 152 cm (5 ft) and above, so only the BMI-based value is shown.', { size: 8.5, color: C.muted });
     }
 
-    const risk = RISK[c.catKey];
     D.section('Health Risk Assessment', 'Risk of weight-related disease by BMI group, based on World Health Organization guidance. Your group is highlighted.');
-    D.callout(`${CAT[c.catKey].label}: ${risk[0]} risk`, risk[1], CAT[c.catKey].color, CAT[c.catKey].bg);
     D.table(['BMI group', 'BMI (global)', 'BMI (Asian)', 'Risk of related disease'], [
       ['Underweight', 'Below 18.5', 'Below 18.5', RISK.underweight[0]],
       ['Healthy weight', '18.5 – 24.9', '18.5 – 22.9', RISK.normal[0]],
