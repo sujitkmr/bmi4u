@@ -666,6 +666,7 @@ window.GymBMIInsights = (function () {
   }
 
   function buildBmi(D, c) {
+    buildSummary(D, c);
     D.newPage();
     D.patientStrip(patientCells(c));
     D.section('Your BMI Result', 'Body Mass Index (BMI) compares your weight with your height. It is the standard first check doctors use to screen for weight-related health risk.');
@@ -704,6 +705,7 @@ window.GymBMIInsights = (function () {
     }
 
     D.section('Health Risk Assessment', 'Risk of weight-related disease by BMI group, based on World Health Organization guidance. Your group is highlighted.');
+    bmiBand(D, c);
     D.table(['BMI group', 'BMI (global)', 'BMI (Asian)', 'Risk of related disease'], [
       ['Underweight', 'Below 18.5', 'Below 18.5', RISK.underweight[0]],
       ['Healthy weight', '18.5 – 24.9', '18.5 – 22.9', RISK.normal[0]],
@@ -752,6 +754,8 @@ window.GymBMIInsights = (function () {
       'Follow the Diet Report and Diet Chart for daily calorie, nutrition and meal guidance',
       `Book a routine check-up by ${fmtDate(addDays(c.now, 90))}, and share this report with your doctor if you have any health condition`
     ]);
+    buildActionPlan(D, c);
+    buildDoctorPage(D, c);
   }
 
   function buildDiet(D, c) {
@@ -953,6 +957,355 @@ window.GymBMIInsights = (function () {
     for (let i = 0; i < 8; i++) D.L.page.drawCircle({ x: M + 92 + i * 22, y: wy - 7, size: 7, borderColor: window.PDFLib.rgb(C.teal[0], C.teal[1], C.teal[2]), borderWidth: 1 });
     P.text('Energy today:  Low   /   OK   /   Great', M + 290, wy - 10, 9.5, { bold: true, color: C.navy });
     D.L.y -= 28;
+  }
+
+
+  // ---- One-page Health Summary (body-composition style) ------------------
+  // Everything here is estimated from height, weight, age and gender.
+  // Nothing that needs a body-composition machine (segmental, visceral
+  // fat, water balance, impedance) is shown.
+  function summaryCalc(c) {
+    const hM = c.h / 100;
+    const g = c.g;
+    const pbfRange = g === 'male' ? [10, 20] : g === 'female' ? [18, 28] : [14, 24];
+    const pbfMid = (pbfRange[0] + pbfRange[1]) / 2 / 100;
+    const idealW = 22 * hM * hM;
+    const s = { pbfRange, idealW };
+    s.pbf = isNaN(c.bodyFat) ? pbfMid * 100 : c.bodyFat;
+    s.fat = c.w * s.pbf / 100;
+    s.lean = c.w - s.fat;
+    s.tbw = bySex(g, 2.447 - 0.09516 * c.age + 0.1074 * c.h + 0.3362 * c.w, -2.097 + 0.1069 * c.h + 0.2466 * c.w);
+    s.idealFat = idealW * pbfMid;
+    s.idealLean = idealW * (1 - pbfMid);
+    s.weightPct = c.w / idealW * 100;
+    s.leanPct = s.lean / s.idealLean * 100;
+    s.fatPct = s.fat / s.idealFat * 100;
+    s.obesityDegree = s.weightPct;
+    // ranges for the composition table
+    s.ranges = {
+      weight: [c.minHealthy, c.maxHealthy],
+      fat: [idealW * pbfRange[0] / 100, idealW * pbfRange[1] / 100],
+      lean: [idealW * (1 - pbfRange[1] / 100), idealW * (1 - pbfRange[0] / 100)]
+    };
+    s.ranges.tbw = [s.ranges.lean[0] * 0.73, s.ranges.lean[1] * 0.73];
+    // weight control
+    s.target = c.w > c.maxHealthy ? c.maxHealthy : c.w < c.minHealthy ? c.minHealthy : c.w;
+    const diff = s.target - c.w;
+    s.weightCtl = diff;
+    s.fatCtl = diff < 0 ? diff : diff * 0.4;
+    s.leanCtl = diff > 0 ? diff * 0.6 : 0;
+    // evaluations
+    s.bmiEval = c.bmi < 18.5 ? 'Under' : c.bmi < 25 ? 'Normal' : c.bmi < 30 ? 'Slightly over' : 'Over';
+    s.pbfEval = s.pbf < pbfRange[0] ? 'Under' : s.pbf <= pbfRange[1] ? 'Normal' : s.pbf <= pbfRange[1] + 5 ? 'Slightly over' : 'Over';
+    // BMI4U health score (our own formula, out of 100)
+    let pen = 0;
+    if (c.bmi >= 18.5 && c.bmi < 25) pen += Math.abs(c.bmi - 21.7) * 1.5;
+    else pen += 5 + (c.bmi < 18.5 ? 18.5 - c.bmi : c.bmi - 25) * 4;
+    if (s.pbf > pbfRange[1]) pen += (s.pbf - pbfRange[1]) * 1.2;
+    else if (s.pbf < pbfRange[0]) pen += (pbfRange[0] - s.pbf) * 1.5;
+    s.score = Math.max(30, Math.min(100, Math.round(100 - pen)));
+    return s;
+  }
+
+  function buildSummary(D, c) {
+    const P = D.prim;
+    const rgb = window.PDFLib.rgb;
+    const col = (k) => rgb(k[0], k[1], k[2]);
+    const S = summaryCalc(c);
+    D.newPage();
+    D.patientStrip(patientCells(c));
+    const LW = 330, RX = M + LW + 14, RW = W - LW - 14;
+    let ly = D.L.y, ry = D.L.y;
+
+    function boxTitle(x, y, w, t) {
+      P.text(t, x, y - 11, 10.5, { bold: true, color: C.navy });
+      P.rect(x, y - 16, w, 1, C.gold);
+      return y - 22;
+    }
+
+    // --- Body composition table ---
+    ly = boxTitle(M, ly, LW, 'Body Composition Analysis (estimated)');
+    const bc = [
+      ['Total Body Water', 'L', S.tbw, S.ranges.tbw],
+      ['Lean Body Mass', 'kg', S.lean, S.ranges.lean],
+      ['Body Fat Mass', 'kg', S.fat, S.ranges.fat],
+      ['Weight', 'kg', c.w, S.ranges.weight]
+    ];
+    const cX = [M + 8, M + 150, M + 215];
+    P.rect(M, ly - 15, LW, 15, C.navy);
+    ['', 'Value', 'Normal range'].forEach((h, i) => P.text(h, cX[i], ly - 11, 8, { bold: true, color: C.white }));
+    ly -= 15;
+    bc.forEach(([n, u, v, r], i) => {
+      if (i % 2) P.rect(M, ly - 15, LW, 15, C.soft);
+      P.text(`${n} (${u})`, cX[0], ly - 11, 8.5, { bold: true, color: C.ink });
+      P.text(f1(v), cX[1], ly - 11, 8.5, { bold: true, color: C.ink });
+      P.text(`${f1(r[0])} – ${f1(r[1])}`, cX[2], ly - 11, 8.5, { color: C.body });
+      ly -= 15;
+    });
+    P.line(M, ly, M + LW, ly, C.rule, 0.6);
+    ly -= 12;
+
+    // --- Under / Normal / Over bars ---
+    function barBlock(title, rows) {
+      ly = boxTitle(M, ly, LW, title);
+      const labW = 74, bx0 = M + labW, bx1 = M + LW - 6, n = 10;
+      const seg = (bx1 - bx0) / n;
+      // header strip: Under (2 intervals) | Normal (2) | Over (6)
+      P.rect(bx0, ly - 12, seg * 2, 12, [0.86, 0.88, 0.92]);
+      P.rect(bx0 + seg * 2, ly - 12, seg * 2, 12, C.navy2);
+      P.rect(bx0 + seg * 4, ly - 12, seg * 6, 12, [0.86, 0.88, 0.92]);
+      [['Under', 0, 2], ['Normal', 2, 4], ['Over', 4, 10]].forEach(([t, a, b]) => {
+        const x = bx0 + seg * (a + b) / 2;
+        P.text(t, x - P.width(t, 7.5, true) / 2, ly - 9, 7.5, { bold: true, color: t === 'Normal' ? C.white : C.navy });
+      });
+      ly -= 14;
+      rows.forEach((r) => {
+        if (r.zebra) P.rect(M, ly - 26, LW, 26, C.soft);
+        P.text(r.label, M + 6, ly - 11, 8.5, { bold: true, color: C.ink });
+        P.text(r.unit, M + 6, ly - 21, 6.5, { color: C.muted });
+        r.ticks.forEach((t, i) => {
+          const tt = String(t);
+          P.text(tt, bx0 + seg * i - P.width(tt, 6) / 2, ly - 8, 6, { color: C.muted });
+        });
+        // piecewise-linear position on the tick scale
+        let pos = 0;
+        const v = r.value;
+        if (v <= r.ticks[0]) pos = 0;
+        else if (v >= r.ticks[n]) pos = n;
+        else for (let i = 0; i < n; i++) if (v >= r.ticks[i] && v <= r.ticks[i + 1]) { pos = i + (v - r.ticks[i]) / (r.ticks[i + 1] - r.ticks[i]); break; }
+        const bw = Math.max(2, seg * pos);
+        P.rect(bx0, ly - 19, bw, 6, r.color || C.navy);
+        const d = r.display;
+        const dx = Math.min(bx1 - P.width(d, 8, true), bx0 + bw + 3);
+        P.text(d, dx, ly - 19, 8, { bold: true, color: C.ink });
+        ly -= 26;
+      });
+      P.line(M, ly, M + LW, ly, C.rule, 0.6);
+      ly -= 12;
+    }
+    const pbfTicks = c.g === 'male' ? [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
+      : c.g === 'female' ? [8, 13, 18, 23, 28, 33, 38, 43, 48, 53, 58] : [4, 9, 14, 19, 24, 29, 34, 39, 44, 49, 54];
+    barBlock('Muscle-Fat Analysis', [
+      { label: 'Weight', unit: `kg · ${r0(S.weightPct)}% of ideal`, ticks: [55, 70, 85, 100, 115, 130, 145, 160, 175, 190, 205], value: S.weightPct, display: f1(c.w) },
+      { label: 'Lean Mass', unit: `kg · ${r0(S.leanPct)}% of ideal`, ticks: [70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170], value: S.leanPct, display: f1(S.lean), zebra: true },
+      { label: 'Body Fat Mass', unit: `kg · ${r0(S.fatPct)}% of ideal`, ticks: [40, 60, 80, 100, 160, 220, 280, 340, 400, 460, 520], value: S.fatPct, display: f1(S.fat), color: C.gold }
+    ]);
+    barBlock('Obesity Analysis', [
+      { label: 'BMI', unit: 'kg/m²', ticks: [10, 15, 18.5, 22, 25, 30, 35, 40, 45, 50, 55], value: c.bmi, display: f1(c.bmi) },
+      { label: 'Body Fat %', unit: '% (estimated)', ticks: pbfTicks, value: S.pbf, display: f1(S.pbf), zebra: true, color: C.gold }
+    ]);
+
+    // --- History ---
+    ly = boxTitle(M, ly, LW, 'Body Composition History');
+    const hist = c.history.slice(-6).map((e) => ({ d: new Date(e.ts), w: e.weightKg, b: e.bmi, f: e.bodyFat }));
+    hist.push({ d: c.now, w: c.w, b: c.bmi, f: S.pbf });
+    const hx0 = M + 74, hw = (LW - 74) / 7;
+    [['Weight', 'kg', 'w'], ['BMI', 'kg/m²', 'b'], ['Body Fat', '%', 'f']].forEach(([n, u, k], ri) => {
+      if (ri % 2) P.rect(M, ly - 18, LW, 18, C.soft);
+      P.text(n, M + 6, ly - 10, 8.5, { bold: true, color: C.ink });
+      P.text(u, M + 6, ly - 17, 6, { color: C.muted });
+      hist.forEach((h, i) => {
+        const v = h[k] == null || isNaN(h[k]) ? '—' : f1(h[k]);
+        const x = hx0 + hw * i + hw / 2;
+        P.text(v, x - P.width(v, 8, i === hist.length - 1) / 2, ly - 12, 8, { bold: i === hist.length - 1, color: i === hist.length - 1 ? C.navy : C.body });
+      });
+      ly -= 18;
+    });
+    hist.forEach((h, i) => {
+      const t = fmtShort(h.d);
+      const x = hx0 + hw * i + hw / 2;
+      P.text(t, x - P.width(t, 6.5) / 2, ly - 9, 6.5, { color: C.muted });
+    });
+    ly -= 12;
+    if (hist.length < 2) {
+      P.text('Your history fills in each time you download a report on this device.', M, ly - 8, 7, { color: C.muted });
+      ly -= 12;
+    }
+
+    // ---------------- right column ----------------
+    function rbox(title, h) {
+      P.rect(RX, ry - h, RW, h, C.soft, C.rule);
+      P.text(title, RX + 8, ry - 13, 9.5, { bold: true, color: C.navy });
+      P.rect(RX + 8, ry - 17, RW - 16, 0.8, C.gold);
+      const top = ry - 22;
+      ry -= h + 8;
+      return top;
+    }
+    // score
+    let t = rbox('BMI4U Health Score', 84);
+    const sc = String(S.score);
+    const scColor = S.score >= 80 ? C.green : S.score >= 60 ? C.orange : C.red;
+    P.text(sc, RX + 10, t - 30, 30, { bold: true, color: scColor });
+    P.text('/ 100 points', RX + 14 + P.width(sc, 30, true), t - 30, 8.5, { bold: true, color: C.muted });
+    P.text('Our score from your BMI and', RX + 10, t - 42, 7, { color: C.muted });
+    P.text('estimated body fat. Higher is better.', RX + 10, t - 50, 7, { color: C.muted });
+
+    // weight control
+    t = rbox('Weight Control', 76);
+    [['Target weight', `${f1(S.target)} kg`], ['Weight control', `${signed(S.weightCtl)} kg`], ['Fat control', `${signed(S.fatCtl)} kg`], ['Lean control', `${signed(S.leanCtl)} kg`]].forEach(([a, b], i) => {
+      P.text(a, RX + 10, t - 9 - i * 12, 8.2, { color: C.body });
+      P.text(b, RX + RW - 10 - P.width(b, 8.2, true), t - 9 - i * 12, 8.2, { bold: true, color: C.ink });
+    });
+
+    // obesity evaluation
+    t = rbox('Obesity Evaluation', 50);
+    [['BMI', S.bmiEval], ['Body fat', S.pbfEval]].forEach(([a, ev], i) => {
+      const yy = t - 10 - i * 14;
+      P.text(a, RX + 10, yy, 8.2, { bold: true, color: C.ink });
+      ['Under', 'Normal', 'Over'].forEach((o, k) => {
+        const x = RX + 58 + k * 38;
+        const on = ev === o || (o === 'Over' && ev === 'Slightly over');
+        P.rect(x, yy - 1, 7, 7, on ? C.navy : C.white, C.muted);
+        P.text(o, x + 10, yy, 7, { color: on ? C.navy : C.muted, bold: on });
+      });
+    });
+
+    // research parameters
+    t = rbox('Research Parameters', 70);
+    [['Basal metabolic rate', `${fmtInt(c.bmr)} kcal`], ['Ideal weight (BMI 22)', `${f1(S.idealW)} kg`], ['Obesity degree', `${r0(S.obesityDegree)} %`], ['Normal obesity degree', '90 – 110 %']].forEach(([a, b], i) => {
+      P.text(a, RX + 10, t - 9 - i * 12, 8, { color: C.body });
+      P.text(b, RX + RW - 10 - P.width(b, 8, true), t - 9 - i * 12, 8, { bold: true, color: C.ink });
+    });
+
+    // interpretation
+    const notes = [
+      ['Body composition', 'Weight is the sum of body water, lean mass and fat. These are estimates from your height, weight, age and gender.'],
+      ['Muscle-fat', 'Compare the bar lengths. A longer lean bar than fat bar points to a stronger, healthier body.'],
+      ['Obesity', 'BMI relates weight to height. Body fat % is the share of your weight that is fat.']
+    ];
+    let nh = 34;
+    const wrapped = notes.map(([h, b]) => { const l = P.wrap(b, 7, RW - 18); nh += 11 + l.length * 8.5 + 3; return [h, l]; });
+    t = rbox('Results Interpretation', nh);
+    let yy = t - 6;
+    wrapped.forEach(([h, l]) => {
+      P.text(h, RX + 10, yy - 3, 7.5, { bold: true, color: C.ink });
+      yy -= 11;
+      l.forEach((ln) => { P.text(ln, RX + 10, yy - 2, 7, { color: C.body }); yy -= 8.5; });
+      yy -= 3;
+    });
+
+    // QR code
+    t = rbox('Recheck Anytime', 96);
+    if (window.qrcode) {
+      const qr = window.qrcode(0, 'M');
+      qr.addData('https://bmi4u.com');
+      qr.make();
+      const n = qr.getModuleCount();
+      const size = 62, cell = size / n;
+      const qx = RX + RW - 10 - size, qy = t - 4;
+      for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) P.rect(qx + k * cell, qy - (r + 1) * cell, cell + 0.05, cell + 0.05, C.ink);
+    }
+    P.wrap('Scan the QR code to recheck your BMI and download a fresh report.', 7, RW - 92).forEach((ln, i) => P.text(ln, RX + 10, t - 12 - i * 9, 7, { color: C.body }));
+    P.text('bmi4u.com', RX + 10, t - 56, 8, { bold: true, color: C.navy });
+
+    D.L.y = Math.min(ly, ry) - 6;
+  }
+
+  // ---- Health-check style BMI band (6 WHO classes + YOU marker) ----------
+  function bmiBand(D, c) {
+    const P = D.prim;
+    const classes = [
+      ['Underweight', 'Below 18.5', [0.231, 0.431, 0.647], 0, 18.5],
+      ['Normal', '18.5 – 24.9', C.green, 18.5, 25],
+      ['Overweight', '25.0 – 29.9', [0.85, 0.65, 0.13], 25, 30],
+      ['Obese I', '30.0 – 34.9', C.orange, 30, 35],
+      ['Obese II', '35.0 – 39.9', [0.80, 0.35, 0.17], 35, 40],
+      ['Obese III', '40 and above', C.red, 40, 999]
+    ];
+    D.ensure(110);
+    let y = D.L.y;
+    const bw = W / 6;
+    const idx = classes.findIndex((k) => c.bmi >= k[3] && c.bmi < k[4]);
+    P.text(`Your BMI: ${f1(c.bmi)}`, M + W / 2 - P.width(`Your BMI: ${f1(c.bmi)}`, 10, true) / 2, y - 10, 10, { bold: true, color: C.navy });
+    y -= 16;
+    classes.forEach((k, i) => {
+      P.rect(M + i * bw, y - 30, bw, 30, k[2]);
+      P.text(k[0], M + i * bw + bw / 2 - P.width(k[0], 8.5, true) / 2, y - 13, 8.5, { bold: true, color: C.white });
+      P.text(k[1], M + i * bw + bw / 2 - P.width(k[1], 7.5) / 2, y - 24, 7.5, { color: C.white });
+    });
+    if (idx >= 0) P.rect(M + idx * bw, y - 30, bw, 30, null, C.navy);
+    y -= 30;
+    // YOU marker (small house-shaped tag pointing up)
+    const mx = M + idx * bw + bw / 2;
+    D.L.page.drawSvgPath(`M ${mx} ${-(y - 2)} L ${mx + 16} ${-(y - 12)} L ${mx + 16} ${-(y - 26)} L ${mx - 16} ${-(y - 26)} L ${mx - 16} ${-(y - 12)} Z`, { x: 0, y: 0, color: window.PDFLib.rgb(C.navy[0], C.navy[1], C.navy[2]) });
+    P.text('YOU', mx - P.width('YOU', 8, true) / 2, y - 22, 8, { bold: true, color: C.white });
+    D.L.y = y - 34;
+    let msg;
+    if (c.bmi >= 25) msg = `Your BMI is in the ${idx === 2 ? "overweight" : classes[idx][0]} category. To reach the normal category your weight would need to be under ${f1(c.maxHealthy)} kg, which means losing about ${f1(c.w - c.maxHealthy)} kg.`;
+    else if (c.bmi < 18.5) msg = `Your BMI is in the underweight category. To reach the normal category your weight would need to be at least ${f1(c.minHealthy)} kg, which means gaining about ${f1(c.minHealthy - c.w)} kg.`;
+    else msg = `Your BMI is in the normal category. Your weight can range from ${f1(c.minHealthy)} to ${f1(c.maxHealthy)} kg and still stay in this healthy band.`;
+    D.para(msg, { size: 9.3 });
+  }
+
+  // ---- 12-week action plan ---------------------------------------------------
+  function buildActionPlan(D, c) {
+    D.newPage();
+    const lose = !c.minor && c.w > c.maxHealthy;
+    const gain = !c.minor && c.w < c.minHealthy;
+    D.section('Your 12-Week Action Plan', 'A step-by-step plan built from your results. Small, steady changes every week add up to lasting results.');
+    const rate = lose ? -0.5 : gain ? 0.25 : 0;
+    const at = (wk) => {
+      const v = c.w + rate * wk;
+      return lose ? Math.max(v, c.maxHealthy) : gain ? Math.min(v, c.minHealthy) : c.w;
+    };
+    D.tiles([
+      { label: 'Weeks 1-4 · Build the base', value: rate ? `${f1(at(4))} kg` : 'Hold steady', note: 'Follow the meal timings, drink your daily water and walk 20-30 minutes a day. Track every day on the tracker sheet.', color: C.navy2 },
+      { label: 'Weeks 5-8 · Step it up', value: rate ? `${f1(at(8))} kg` : 'Hold steady', note: 'Add 2 strength sessions a week, reach 7,000+ steps a day and cut fried and sugary food to once a week.', color: C.teal },
+      { label: 'Weeks 9-12 · Make it a habit', value: rate ? `${f1(at(12))} kg` : 'Hold steady', note: 'Aim for 150+ active minutes a week. Recheck your BMI, download a fresh report and set your next goal.', color: C.gold }
+    ]);
+    D.para('Target weight at the end of each phase is shown in each box (at a safe pace).', { size: 8.5, color: C.muted });
+
+    D.section('Weekly Checkpoints');
+    const rows = [];
+    for (let wk = 0; wk <= 12; wk += 2) rows.push([wk === 0 ? 'Today' : `Week ${wk}`, fmtDate(addDays(c.now, wk * 7)), `${f1(at(wk))} kg`, f1(at(wk) / Math.pow(c.h / 100, 2)), wk === 0 ? 'Start the plan' : wk % 4 === 0 ? 'Recheck BMI, download a report' : 'Weigh in and update tracker']);
+    D.table(['Checkpoint', 'Date', 'Target weight', 'BMI', 'To do'], rows, [0.15, 0.18, 0.17, 0.1, 0.4], { align: ['l', 'l', 'r', 'r', 'l'] });
+
+    D.section('Your Daily Habits Checklist');
+    D.bullets([
+      `Eat about ${fmtInt(c.target)} kcal a day across 3 meals and 2 small snacks`,
+      `Drink ${f1(c.water)} L of water, spread through the day`,
+      'Fill half your plate with vegetables; include protein in every meal',
+      'Move for at least 30 minutes and avoid sitting for more than an hour at a time',
+      'Sleep 7-8 hours and keep regular meal and bed times'
+    ]);
+  }
+
+  // ---- Doctor guidance and recommended tests ---------------------------------
+  function buildDoctorPage(D, c) {
+    D.newPage();
+    const high = c.bmi >= 30 || c.bmi < 17;
+    D.section('When to See a Doctor', 'BMI is a screening tool. A doctor can confirm what it means for you and check for related conditions early.');
+    if (c.minor) D.callout('Please see a paediatrician', 'For anyone under 18, a doctor should review growth and weight using age-specific charts before any diet change.', C.blue);
+    else if (high) D.callout('We recommend a doctor visit soon', `With a BMI of ${f1(c.bmi)}, a check-up in the next few weeks is a good idea. Take this report with you so your doctor can see your numbers.`, CAT[c.catKey].color, CAT[c.catKey].bg);
+    else if (c.catKey === 'overweight') D.callout('Plan a routine check-up', 'Your BMI is slightly above the healthy range. A routine check-up in the next 3 months can rule out early signs of blood pressure, sugar or cholesterol problems.', CAT[c.catKey].color, CAT[c.catKey].bg);
+    else D.callout('Keep up yearly check-ups', 'Your BMI does not suggest a weight-related problem. A yearly health check is still recommended for everyone.', C.green, CAT.normal.bg);
+
+    D.section('Recommended Health Tests', 'Common tests to discuss with your doctor, based on your BMI group and age. Your doctor will decide what you actually need.');
+    const often = (base) => (high || c.catKey === 'overweight' ? base[0] : base[1]);
+    const rows = [
+      ['Blood pressure', 'Extra weight raises blood pressure, often without symptoms', often(['Every 3-6 months', 'Once a year'])],
+      ['Fasting blood sugar / HbA1c', 'Screens for prediabetes and type 2 diabetes', often(['Once a year', 'Every 3 years'])],
+      ['Lipid profile', 'Checks cholesterol and triglycerides for heart risk', often(['Once a year', 'Every 3-5 years'])],
+      ['Thyroid (TSH)', 'An under- or over-active thyroid can change weight', 'If weight changes without reason']
+    ];
+    if (c.catKey === 'overweight' || c.catKey === 'obese') rows.push(['Liver function test', 'Screens for fatty liver, common with extra weight', 'As advised by your doctor']);
+    if (c.catKey === 'underweight') rows.push(['Complete blood count (CBC)', 'Checks for anaemia and nutrient deficiency', 'Once a year']);
+    rows.push(['Vitamin D and B12', 'Low levels are common in India and cause tiredness', 'As advised by your doctor']);
+    D.table(['Test', 'Why it matters', 'How often'], rows, [0.28, 0.47, 0.25]);
+
+    D.section('Warning Signs: See a Doctor Promptly');
+    D.bullets([
+      'Losing or gaining more than 5% of your weight in 6 months without trying',
+      'Chest pain, breathlessness on light effort, or swelling in the legs',
+      'Excessive thirst, frequent urination or slow-healing wounds',
+      'Loud snoring with daytime sleepiness, or constant tiredness'
+    ]);
+    D.section('Questions to Ask Your Doctor');
+    D.bullets([
+      'Is my weight affecting my blood pressure, sugar or cholesterol?',
+      'What is a realistic target weight for me, and by when?',
+      'Which tests should I repeat, and how often?'
+    ]);
   }
 
   const TITLES = { bmi: 'BMI Analysis Report', diet: 'Diet & Nutrition Report', chart: 'Diet Chart', tracker: 'Diet Tracker' };
