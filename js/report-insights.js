@@ -60,6 +60,9 @@ window.GymBMIInsights = (function () {
     red: [0.722, 0.227, 0.227],     // #B83A3A
     track: [0.918, 0.910, 0.890]
   };
+  const LOGO_BLUE = [0.071, 0.227, 0.478];     // #123a7a
+  const LOGO_RED = [0.902, 0.282, 0.227];      // #e6483a
+  const LOGO_RED_DARK = [0.761, 0.165, 0.122]; // #c22a1f
   const CAT = {
     underweight: { label: 'Underweight', color: [0.231, 0.431, 0.647], bg: [0.918, 0.941, 0.969] },
     normal: { label: 'Healthy Weight', color: C.green, bg: [0.910, 0.957, 0.929] },
@@ -267,22 +270,25 @@ window.GymBMIInsights = (function () {
       const size = 22;
       const wB = width('BMI', size, true);
       const w4 = width('4U', size, true);
-      text('BMI', x, baseline, size, { bold: true, color: C.white });
-      text('4U', x + wB, baseline, size, { bold: true, color: C.gold });
-      rect(x + wB + 1, baseline - 4.5, w4 - 2, 1.6, C.gold);
+      // Original site colours: "BMI" dark blue #123a7a, "4U" red #e6483a
+      // with a red underline mark (see css/logo.css).
+      text('BMI', x, baseline, size, { bold: true, color: LOGO_BLUE });
+      text('4U', x + wB + 1, baseline, size, { bold: true, color: LOGO_RED });
+      rect(x + wB + 2, baseline - 4.5, w4 - 2, 1.6, LOGO_RED_DARK);
     }
 
     function newPage() {
       L.page = pdfDoc.addPage([PW, PH]);
       // header band
-      rect(0, PH - HEADER_H, PW, HEADER_H, C.navy);
-      rect(0, PH - HEADER_H - 2.5, PW, 2.5, C.gold);
+      // White header so the brand logo keeps its original colours.
+      rect(0, PH - HEADER_H, PW, 2.5, C.navy);
+      rect(0, PH - HEADER_H - 1.2, PW, 1.2, C.gold);
       drawLogo(M, PH - 38);
-      text('PERSONAL HEALTH REPORT  ·  BMI4U.COM', M, PH - 55, 7.5, { bold: true, color: [0.72, 0.76, 0.84] });
+      text('PERSONAL HEALTH REPORT  ·  BMI4U.COM', M, PH - 55, 7.5, { bold: true, color: C.muted });
       const t = title.toUpperCase();
-      text(t, PW - M - width(t, 13, true), PH - 36, 13, { bold: true, color: C.white });
+      text(t, PW - M - width(t, 13, true), PH - 36, 13, { bold: true, color: C.navy });
       const ds = `Date & time: ${stamp}`;
-      text(ds, PW - M - width(ds, 8.5), PH - 54, 8.5, { color: [0.72, 0.76, 0.84] });
+      text(ds, PW - M - width(ds, 8.5), PH - 54, 8.5, { color: C.muted });
       L.y = CONTENT_TOP;
     }
     function ensure(h) { if (L.y - h < CONTENT_BOTTOM) newPage(); }
