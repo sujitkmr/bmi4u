@@ -207,12 +207,12 @@
 .gauge-wrap { position: relative; width: 170px; }
 .gauge-svg { width: 170px; height: 95px; }
 #gaugeNeedle { transform-origin: 100px 100px; transition: transform 0.6s cubic-bezier(.4,1.4,.4,1); }
+/* Value sits under the dial (not on top of it) so the needle never
+   crosses the number. */
 .gauge-value {
-  position: absolute;
-  left: 50%;
-  bottom: 4px;
-  transform: translateX(-50%);
+  margin-top: 6px;
   text-align: center;
+  line-height: 1.1;
 }
 .gauge-value #bmiValue { display: block; font-size: 1.7rem; font-weight: 800; }
 .gauge-label { font-size: 0.72rem; color: var(--gray-500); font-weight: 600; }
