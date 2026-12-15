@@ -33,3 +33,8 @@
   .summary-grid { grid-template-columns: repeat(2, 1fr); }
   .summary-card:nth-child(2n) { border-right: none; }
 }
+
+/* v1.15: sub-label colour follows the result */
+.summary-sub.is-warn { color: var(--orange); }
+.summary-sub.is-bad { color: #dc2626; }
+.summary-sub.is-muted { color: var(--gray-500); }
