@@ -1,0 +1,108 @@
+/* =========================================================
+   BMI-PREVIEW.CSS  (v1.11)
+   Live "Your BMI Preview" card in the calculator. Colours follow
+   the BMI category class on #bmiPreview (cat-underweight,
+   cat-normal, cat-overweight, cat-obese).
+   ========================================================= */
+.bmi-preview.bp-live {
+  --bp-c: #16a34a; --bp-c2: #22c55e; --bp-bg: #ecfdf3; --bp-bd: #bbf7d0;
+  background: linear-gradient(180deg, #f5f9ff 0%, #ffffff 60%);
+  border: 1px solid #dbe5f5;
+  border-radius: 20px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
+  text-align: center;
+}
+.bmi-preview.cat-underweight { --bp-c: #2563eb; --bp-c2: #3b82f6; --bp-bg: #eff6ff; --bp-bd: #bfdbfe; }
+.bmi-preview.cat-overweight  { --bp-c: #ea580c; --bp-c2: #f97316; --bp-bg: #fff7ed; --bp-bd: #fed7aa; }
+.bmi-preview.cat-obese       { --bp-c: #dc2626; --bp-c2: #ef4444; --bp-bg: #fef2f2; --bp-bd: #fecaca; }
+
+.bp-head { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.bp-heart { width: 34px; height: 31px; flex: none; }
+.bp-head > div { text-align: left; }
+.bp-title { font-family: 'Sora', 'Inter', sans-serif; font-weight: 800; font-size: 1.2rem; color: #0f1f44; line-height: 1.15; }
+.bp-sub { font-size: 0.78rem; color: var(--gray-500); font-weight: 500; }
+
+.bp-toggle {
+  display: inline-flex; margin: 12px auto 4px; padding: 3px; gap: 3px;
+  background: #f1f5f9; border-radius: 999px; border: 1px solid #e2e8f0;
+}
+.bp-g {
+  border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 0.85rem;
+  padding: 6px 18px; border-radius: 999px; background: transparent; color: var(--gray-500);
+  transition: background .25s, color .25s, box-shadow .25s;
+}
+.bp-g span { font-size: 1rem; margin-right: 2px; }
+.bp-g-male[aria-pressed="true"]   { background: #2563eb; color: #fff; box-shadow: 0 3px 10px rgba(37,99,235,.35); }
+.bp-g-female[aria-pressed="true"] { background: #db2777; color: #fff; box-shadow: 0 3px 10px rgba(219,39,119,.35); }
+.bp-g:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+.bp-stage {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 6px;
+  margin-top: 6px;
+}
+.bp-fig { width: 100%; max-width: 120px; height: auto; justify-self: center; transition: opacity .3s, filter .3s, transform .3s; }
+.bp-body { transform-box: view-box; transform-origin: 60px 160px; transition: transform .5s cubic-bezier(.4,1.4,.4,1); }
+.bmi-preview.cat-underweight .bp-body { transform: scaleX(0.84); }
+.bmi-preview.cat-overweight  .bp-body { transform: scaleX(1.1); }
+.bmi-preview.cat-obese       .bp-body { transform: scaleX(1.2); }
+.bmi-preview[data-gender="male"]   .bp-fig-female,
+.bmi-preview[data-gender="female"] .bp-fig-male { opacity: .35; filter: grayscale(.7); transform: scale(.92); }
+
+.bp-ring { position: relative; width: 150px; height: 150px; align-self: center; }
+.bp-ring svg { width: 100%; height: 100%; }
+.bp-ring-fill { stroke: var(--bp-c2); transition: stroke-dasharray .7s cubic-bezier(.4,1.2,.4,1), stroke .4s; }
+.bp-ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.bp-ring-text #bmiValue { font-family: 'Sora', 'Inter', sans-serif; font-size: 2.1rem; font-weight: 800; color: #0f1f44; }
+.bp-ring-text .gauge-label { font-size: 0.85rem; font-weight: 700; color: #0f1f44; margin-top: 4px; }
+.bp-badge {
+  position: absolute; right: 4px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--bp-c2); color: #fff; font-weight: 800; font-size: 1.05rem;
+  display: flex; align-items: center; justify-content: center; border: 3px solid #fff;
+  box-shadow: 0 3px 8px rgba(0,0,0,.15); transition: background .4s;
+}
+
+.bp-cat {
+  position: relative; margin-top: 18px; padding: 18px 12px 12px;
+  background: var(--bp-bg); border: 1px solid var(--bp-bd); border-radius: 16px; transition: background .4s, border-color .4s;
+}
+.bp-cat-tag {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  background: var(--bp-c); color: #fff; font-weight: 700; font-size: 0.75rem;
+  padding: 3px 16px; border-radius: 999px; transition: background .4s;
+}
+.bp-cat-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.bp-cat-icon { font-size: 1.5rem; line-height: 1; }
+.bmi-preview.bp-live .category-pill {
+  background: none; padding: 0; margin: 0; border-radius: 0;
+  font-family: 'Sora', 'Inter', sans-serif; font-size: 1.45rem; font-weight: 800; color: var(--bp-c);
+}
+.bp-cat-desc { font-size: 0.82rem; color: var(--gray-700); margin-top: 4px; }
+
+.bp-foot {
+  display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; text-align: left;
+  background: #f1f6ff; border: 1px solid #dbe5f5; border-radius: 14px;
+}
+.bp-foot > div { padding: 10px 12px; }
+.bp-range { display: flex; align-items: center; gap: 8px; border-right: 1px solid #c7d6f0; }
+.bp-ruler { font-size: 1.4rem; }
+.bmi-preview.bp-live .preview-range-label { font-size: 0.72rem; font-weight: 700; color: #0f1f44; margin: 0; }
+.bmi-preview.bp-live .preview-range { font-family: 'Sora', 'Inter', sans-serif; font-weight: 800; font-size: 1.15rem; color: #0f1f44; }
+.bp-range-kg { font-size: 0.72rem; color: var(--gray-500); font-weight: 600; }
+.bp-range-kg:empty { display: none; }
+.bp-tip-title { font-size: 0.75rem; font-weight: 700; color: #2563eb; margin-bottom: 2px; }
+.bp-tip-text { font-size: 0.76rem; color: var(--gray-700); line-height: 1.35; }
+
+@media (max-width: 600px) {
+  .bmi-preview.bp-live { padding: 14px 10px 12px; }
+  .bp-title { font-size: 1.05rem; }
+  .bp-g { padding: 6px 12px; }
+  .bp-stage { gap: 2px; }
+  .bp-ring { width: 118px; height: 118px; }
+  .bp-ring-text #bmiValue { font-size: 1.65rem; }
+  .bp-badge { width: 28px; height: 28px; font-size: .9rem; right: 0; bottom: 4px; }
+  .bmi-preview.bp-live .category-pill { font-size: 1.2rem; }
+  .bp-foot { grid-template-columns: 1fr; }
+  .bp-range { border-right: 0; border-bottom: 1px solid #c7d6f0; justify-content: center; text-align: center; }
+  .bp-tip { text-align: center; }
+}

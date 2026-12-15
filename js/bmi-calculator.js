@@ -3,7 +3,7 @@
    Powers the hero section's calculator card:
    - unit conversion (cm/ft, kg/lb)
    - BMI + category calculation
-   - animated gauge needle
+   - live BMI preview (ring, category, tip, figures)
    - BMI preview card
    - BMI Categories card highlighting
    - Your Health Summary card values (weight range, calories,
@@ -27,7 +27,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const bmiValueEl = document.getElementById('bmiValue');
   const categoryPill = document.getElementById('categoryPill');
   const healthyRangeText = document.getElementById('healthyRangeText');
-  const gaugeNeedle = document.getElementById('gaugeNeedle');
+  const previewCard = document.getElementById('bmiPreview');
+  const bmiRing = document.getElementById('bmiRing');
+  const bmiBadge = document.getElementById('bmiBadge');
+  const bmiCatIcon = document.getElementById('bmiCatIcon');
+  const bmiCatDesc = document.getElementById('bmiCatDesc');
+  const bmiTip = document.getElementById('bmiTip');
+  const healthyKgText = document.getElementById('healthyKgText');
+  const genderButtons = document.querySelectorAll('.bp-g');
   const stepNumber = document.getElementById('stepNumber');
   const stepDots = document.querySelectorAll('.step-dots .dot');
 
@@ -100,10 +107,66 @@ document.addEventListener('DOMContentLoaded', () => {
     return { key: 'obese', label: 'Obese' };
   }
 
-  function updateGauge(bmi) {
+  // Text, icon and tip shown in the live preview card per category
+  const PREVIEW_INFO = {
+    underweight: { icon: '🌱', badge: '↑', desc: 'Your BMI is below the healthy range.',
+      tip: 'Add nutrient-rich meals and strength training.' },
+    normal: { icon: '🌿', badge: '✓', desc: 'Your BMI is within the healthy range.',
+      tip: 'Maintain a balanced diet and regular exercise.' },
+    overweight: { icon: '🍃', badge: '!', desc: 'Your BMI is slightly above the healthy range.',
+      tip: 'Daily walks and smaller portions add up.' },
+    obese: { icon: '❤️', badge: '!', desc: 'Your BMI is well above the healthy range.',
+      tip: 'A doctor can help you plan safe, steady weight loss.' }
+  };
+  const RING_LENGTH = 2 * Math.PI * 58;
+
+  // Updates the whole preview card (number, ring, colours, figures,
+  // category, tip). heightM is optional: when known, the healthy
+  // weight range for that height is shown under 18.5 – 24.9.
+  function updatePreview(bmi, heightM) {
+    const category = getCategory(bmi);
+    const info = PREVIEW_INFO[category.key];
     const clamped = Math.min(Math.max(bmi, MIN_BMI), MAX_BMI);
-    const angle = -90 + ((clamped - MIN_BMI) / (MAX_BMI - MIN_BMI)) * 180;
-    gaugeNeedle.setAttribute('transform', `rotate(${angle.toFixed(1)} 100 100)`);
+    const frac = 0.06 + 0.94 * ((clamped - MIN_BMI) / (MAX_BMI - MIN_BMI));
+
+    bmiValueEl.textContent = (Math.round(bmi * 10) / 10).toFixed(1);
+    categoryPill.textContent = category.label;
+    categoryPill.className = 'category-pill cat-' + category.key;
+    healthyRangeText.textContent = '18.5 – 24.9';
+    if (!previewCard || !bmiRing) return;
+
+    previewCard.classList.remove('cat-underweight', 'cat-normal', 'cat-overweight', 'cat-obese');
+    previewCard.classList.add('cat-' + category.key);
+    bmiRing.setAttribute('stroke-dasharray', `${(RING_LENGTH * frac).toFixed(1)} ${RING_LENGTH.toFixed(1)}`);
+    bmiBadge.textContent = info.badge;
+    bmiCatIcon.textContent = info.icon;
+    bmiCatDesc.textContent = info.desc;
+    bmiTip.textContent = info.tip;
+    healthyKgText.textContent = heightM
+      ? `≈ ${Math.round(18.5 * heightM * heightM)}–${Math.round(24.9 * heightM * heightM)} kg for your height`
+      : '';
+  }
+
+  // Male / Female toggle in the preview mirrors the Gender field
+  function syncGender() {
+    const g = genderInput.value;
+    if (previewCard) previewCard.dataset.gender = g || '';
+    genderButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.gender === g)));
+  }
+
+  // Live preview while typing: needs only height + weight within limits
+  function livePreview() {
+    const h = parseFloat(heightInput.value);
+    const w = parseFloat(weightInput.value);
+    if (!(h > 0) || !(w > 0)) return;
+    if (h > (heightUnit.value === 'cm' ? MAX_HEIGHT_CM : MAX_HEIGHT_FT)) return;
+    if (w > (weightUnit.value === 'kg' ? MAX_WEIGHT_KG : MAX_WEIGHT_LB)) return;
+    const heightM = toMeters(h, heightUnit.value);
+    const weightKg = toKg(w, weightUnit.value);
+    if (heightM < 0.5) return; // ignore half-typed heights (e.g. "1" while typing 170)
+    const bmi = weightKg / (heightM * heightM);
+    if (bmi < 5 || bmi > 120) return;
+    updatePreview(bmi, heightM);
   }
 
   function highlightCategoryCard(catKey) {
@@ -211,11 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const category = getCategory(bmi);
 
     // --- update preview card ---
-    bmiValueEl.textContent = bmiRounded.toFixed(1);
-    categoryPill.textContent = category.label;
-    categoryPill.className = 'category-pill cat-' + category.key;
-    healthyRangeText.textContent = '18.5 – 24.9';
-    updateGauge(bmi);
+    updatePreview(bmi, heightM);
     highlightCategoryCard(category.key);
 
     // step indicator -> step 2
@@ -291,5 +350,13 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- initial state ---------- */
   updateHeightMax();
   updateWeightMax();
-  updateGauge(23.5);
+  [heightInput, weightInput].forEach(el => el.addEventListener('input', livePreview));
+  [heightUnit, weightUnit].forEach(el => el.addEventListener('change', livePreview));
+  genderInput.addEventListener('change', syncGender);
+  genderButtons.forEach(btn => btn.addEventListener('click', () => {
+    genderInput.value = btn.dataset.gender;
+    genderInput.dispatchEvent(new Event('change', { bubbles: true }));
+  }));
+  syncGender();
+  updatePreview(23.5);
 });
