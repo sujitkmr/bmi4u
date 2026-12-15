@@ -108,3 +108,115 @@
   outline-offset: 4px;
   border-radius: 6px;
 }
+
+/* =========================================================
+   EVENTS LINK (v1.8)
+   One eye-catching "Events" pill in the header actions, plus
+   a slim full-width strip under the header on small screens
+   (the header row has no spare width on phones).
+   ========================================================= */
+
+.btn-events {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 7px 14px 7px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #fff;
+  background: linear-gradient(135deg, #123a7a 0%, #1f56b3 100%);
+  box-shadow: 0 4px 12px rgba(18, 58, 122, 0.28);
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-events:hover,
+.btn-events:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(18, 58, 122, 0.35);
+}
+
+.btn-events:focus-visible {
+  outline: 2px solid #123a7a;
+  outline-offset: 3px;
+}
+
+.btn-events-new {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: var(--red);
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+/* Pulsing dot that draws the eye */
+.btn-events-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 2px solid #fff;
+}
+
+.btn-events-dot::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: events-pulse 1.8s ease-out infinite;
+}
+
+@keyframes events-pulse {
+  0%   { transform: scale(1);   opacity: 0.6; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+.btn-events[aria-current="page"] .btn-events-dot { display: none; }
+
+/* Mobile strip (hidden on larger screens) */
+.events-strip { display: none; }
+
+@media (max-width: 760px) {
+  .btn-events { display: none; }
+
+  .events-strip {
+    display: block;
+    background: linear-gradient(90deg, #eaf1fc 0%, #f5f8fe 100%);
+    border-bottom: 1px solid #dbe5f5;
+    color: #123a7a;
+    text-decoration: none;
+  }
+
+  .events-strip-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .events-strip .btn-events-new { flex-shrink: 0; }
+  .events-strip .events-strip-arrow { transition: transform 0.2s ease; }
+  .events-strip:hover .events-strip-arrow,
+  .events-strip:focus-visible .events-strip-arrow { transform: translateX(3px); }
+  .events-strip:focus-visible { outline: 2px solid #123a7a; outline-offset: -2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-events,
+  .events-strip .events-strip-arrow { transition: none; }
+  .btn-events-dot::after { animation: none; display: none; }
+}

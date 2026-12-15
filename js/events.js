@@ -1,0 +1,560 @@
+/* =========================================================
+   EVENTS.JS
+   Events page UI: loads data/events.json, filters (region,
+   sport, city), groups into Today / This week / Later this
+   month, and runs the event details popup (deep links like
+   events.html#tata-mumbai-marathon-2027, calendar, WhatsApp
+   share). Needs js/events-data.js first.
+   ========================================================= */
+
+(function () {
+  'use strict';
+
+  var E = window.BMI4UEvents;
+  var DATA_URL = 'data/events.json';
+  var LOAD_TIMEOUT_MS = 10000;
+  var SITE_URL = 'https://bmi4u.com/events.html';
+
+  var BMI_TIPS = {
+    running:   'Running this race? Check your BMI and get a runner-friendly diet plan.',
+    cycling:   'Riding this event? Check your BMI and plan your fuel for the ride.',
+    cricket:   'Watching the match? Check your BMI and try a healthy snack swap.',
+    football:  'Watching the match? Check your BMI and try a healthy snack swap.',
+    tennis:    'Inspired by the pros? Check your BMI and get your free health report.',
+    yoga:      'Starting yoga? Get your free health report before you begin.',
+    fitness:   'Getting fitter? Check your BMI and track your progress for free.',
+    health:    'Going to the camp? Check your BMI first and take your free report along.',
+    other:     'Feeling inspired? Check your BMI and get your free health report.'
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var state = {
+    all: [],          // valid events inside the 30-day window
+    today: E.todayIST(),
+    region: 'all',
+    sport: 'all',
+    query: '',
+    openId: null,
+    pushed: false,
+    lastFocus: null
+  };
+
+  var groups = {
+    today: $('evGroupToday'),
+    week: $('evGroupWeek'),
+    later: $('evGroupLater')
+  };
+
+  /* ---------- Analytics (GA4, optional) ---------- */
+  function track(name, params) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- Formatting ---------- */
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  function parts(s) {
+    var p = s.split('-').map(Number);
+    return { y: p[0], m: p[1], d: p[2], dow: new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay() };
+  }
+
+  function fmtDate(s) {
+    var p = parts(s);
+    return DAYS[p.dow] + ', ' + p.d + ' ' + MONTHS[p.m - 1] + ' ' + p.y;
+  }
+
+  function fmtTime(t) {
+    var h = Number(t.slice(0, 2)), m = t.slice(3, 5);
+    var ap = h < 12 ? 'AM' : 'PM';
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    return (h12 < 10 ? '0' : '') + h12 + ':' + m + ' ' + ap + ' IST';
+  }
+
+  function chipText(e) {
+    var s = parts(e.start);
+    if (!e.end || e.end === e.start) return MONTHS[s.m - 1] + ' ' + s.d;
+    var en = parts(e.end);
+    if (en.m === s.m) return MONTHS[s.m - 1] + ' ' + s.d + '–' + en.d;
+    return MONTHS[s.m - 1] + ' ' + s.d + ' – ' + MONTHS[en.m - 1] + ' ' + en.d;
+  }
+
+  function dateLine(e) {
+    var txt = fmtDate(e.start);
+    if (e.end && e.end !== e.start) txt += ' to ' + fmtDate(e.end);
+    return txt + (e.time ? ' • ' + fmtTime(e.time) : '');
+  }
+
+  function whenTag(e) {
+    var t = E.timing(e, state.today);
+    if (t.ongoing) return { text: 'On now', live: true };
+    if (t.daysUntil === 0) return { text: 'Today', live: true };
+    if (t.daysUntil === 1) return { text: 'Tomorrow', live: false };
+    return { text: 'In ' + t.daysUntil + ' days', live: false };
+  }
+
+  function placeLine(e) {
+    var city = e.city + ', ' + e.country;
+    return e.venue ? e.venue + ', ' + city : city;
+  }
+
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  /* ---------- Cards ---------- */
+  function card(e) {
+    var sport = E.SPORTS[e.sport];
+    var c = el('article', 'ev-card');
+    c.setAttribute('data-id', e.id);
+
+    var thumb = el('div', 'ev-thumb');
+    thumb.style.background = sport.bg;
+    thumb.setAttribute('aria-hidden', 'true');
+    thumb.appendChild(document.createTextNode(sport.icon));
+    thumb.appendChild(el('span', 'ev-date-chip', chipText(e)));
+    c.appendChild(thumb);
+
+    var body = el('div', 'ev-body');
+    body.appendChild(el('h3', 'ev-name', e.name));
+
+    var d = el('p', 'ev-line');
+    d.appendChild(el('span', null, '📅'));
+    d.appendChild(el('span', null, dateLine(e)));
+    d.firstChild.setAttribute('aria-hidden', 'true');
+    body.appendChild(d);
+
+    var l = el('p', 'ev-line');
+    l.appendChild(el('span', null, '📍'));
+    l.appendChild(el('span', null, e.city + ', ' + e.country));
+    l.firstChild.setAttribute('aria-hidden', 'true');
+    body.appendChild(l);
+
+    if (e.description) body.appendChild(el('p', 'ev-desc', e.description));
+
+    var foot = el('div', 'ev-card-foot');
+    var w = whenTag(e);
+    foot.appendChild(el('span', 'ev-tag' + (w.live ? ' is-live' : ''), sport.label + ' • ' + w.text));
+    var btn = el('button', 'ev-view');
+    btn.type = 'button';
+    btn.setAttribute('data-open', e.id);
+    btn.setAttribute('aria-label', 'View details: ' + e.name);
+    btn.innerHTML = 'View details <span aria-hidden="true">→</span>';
+    foot.appendChild(btn);
+    body.appendChild(foot);
+
+    c.appendChild(body);
+    return c;
+  }
+
+  /* ---------- Render ---------- */
+  function filtered() {
+    return state.all.filter(function (e) {
+      return E.matches(e, { region: state.region, sport: state.sport, query: state.query });
+    });
+  }
+
+  function render() {
+    var list = filtered();
+    var g = E.groupEvents(list, state.today);
+    Object.keys(groups).forEach(function (k) {
+      var sec = groups[k];
+      var grid = sec.querySelector('.ev-grid');
+      grid.textContent = '';
+      g[k].forEach(function (e) { grid.appendChild(card(e)); });
+      sec.querySelector('.ev-group-count').textContent = plural(g[k].length, 'event');
+      sec.hidden = g[k].length === 0;
+    });
+
+    var total = state.all.length;
+    var shown = list.length;
+    $('evResults').textContent = total ? 'Showing ' + plural(shown, 'event') + (shown !== total ? ' of ' + total : '') + ' in the next ' + E.WINDOW_DAYS + ' days.' : '';
+
+    if (!total) {
+      showEmpty('No events right now', 'Please check back soon. New events are added regularly.', null);
+    } else if (!shown) {
+      showEmpty('No events match your filters', 'Try another city or sport, or show all events.', 'reset');
+    } else {
+      $('evEmpty').hidden = true;
+    }
+  }
+
+  function showEmpty(title, text, action) {
+    $('evEmptyTitle').textContent = title;
+    $('evEmptyText').textContent = text;
+    var b = $('evEmptyAction');
+    b.hidden = !action;
+    b.textContent = action === 'retry' ? 'Try again' : 'Show all events';
+    b.setAttribute('data-action', action || '');
+    $('evEmpty').hidden = false;
+  }
+
+  function fillSportSelect() {
+    var sel = $('evSport');
+    while (sel.options.length > 1) sel.remove(1);
+    var present = {};
+    state.all.forEach(function (e) { present[e.sport] = true; });
+    Object.keys(present)
+      .sort(function (a, b) { return E.SPORTS[a].label.localeCompare(E.SPORTS[b].label); })
+      .forEach(function (k) {
+        var o = document.createElement('option');
+        o.value = k;
+        o.textContent = E.SPORTS[k].icon + ' ' + E.SPORTS[k].label;
+        sel.appendChild(o);
+      });
+    if (!present[state.sport]) state.sport = 'all';
+    sel.value = state.sport;
+  }
+
+  /* ---------- Filters ---------- */
+  function setRegion(r) {
+    if (['india', 'world', 'all'].indexOf(r) === -1) r = 'all';
+    state.region = r;
+    document.querySelectorAll('.ev-chip').forEach(function (b) {
+      var on = b.getAttribute('data-region') === r;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+
+  function applyCity() {
+    var input = $('evCity');
+    var res = E.cleanQuery(input.value);
+    var err = $('evCityError');
+    if (res.error) {
+      err.textContent = res.error;
+      err.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      state.query = '';
+    } else {
+      err.hidden = true;
+      err.textContent = '';
+      input.removeAttribute('aria-invalid');
+      state.query = res.value;
+    }
+    render();
+  }
+
+  function resetFilters() {
+    setRegion('all');
+    state.sport = 'all';
+    $('evSport').value = 'all';
+    $('evCity').value = '';
+    applyCity();
+  }
+
+  function bindFilters() {
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.ev-chip'));
+    chips.forEach(function (b, i) {
+      b.addEventListener('click', function () {
+        setRegion(b.getAttribute('data-region'));
+        render();
+        track('events_filter', { filter: 'region', value: state.region });
+      });
+      b.addEventListener('keydown', function (ev) {
+        var d = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return;
+        ev.preventDefault();
+        var next = chips[(i + d + chips.length) % chips.length];
+        next.focus();
+        next.click();
+      });
+    });
+
+    $('evSport').addEventListener('change', function () {
+      var v = this.value;
+      state.sport = v === 'all' || Object.prototype.hasOwnProperty.call(E.SPORTS, v) ? v : 'all';
+      render();
+      track('events_filter', { filter: 'sport', value: state.sport });
+    });
+
+    var timer;
+    $('evCity').addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(applyCity, 200);
+    });
+    $('evFilters').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      clearTimeout(timer);
+      applyCity();
+      if (state.query) track('events_search', { search_term: state.query });
+    });
+
+    $('evEmptyAction').addEventListener('click', function () {
+      if (this.getAttribute('data-action') === 'retry') load();
+      else resetFilters();
+    });
+  }
+
+  /* ---------- Calendar and share links ---------- */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function compact(s) { return s.replace(/-/g, ''); }
+  function nextDay(s) {
+    var d = new Date(E.dayNumber(s) * 86400000 + 86400000);
+    return d.toISOString().slice(0, 10);
+  }
+  function utcStamp(dateStr, time, addHours) {
+    var p = parts(dateStr);
+    var ms = Date.UTC(p.y, p.m - 1, p.d, Number(time.slice(0, 2)), Number(time.slice(3, 5))) - 330 * 60000 + (addHours || 0) * 3600000;
+    var d = new Date(ms);
+    return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + '00Z';
+  }
+
+  /* Timed single-day events get a 3-hour slot; everything else is all-day. */
+  function calRange(e) {
+    if (e.time && (!e.end || e.end === e.start)) {
+      return { allDay: false, start: utcStamp(e.start, e.time, 0), end: utcStamp(e.start, e.time, 3) };
+    }
+    return { allDay: true, start: compact(e.start), end: compact(nextDay(e.end || e.start)) };
+  }
+
+  function eventLink(e) { return SITE_URL + '#' + e.id; }
+
+  function googleCalUrl(e) {
+    var r = calRange(e);
+    var q = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: e.name,
+      dates: r.start + '/' + r.end,
+      details: (e.description ? e.description + '\n\n' : '') + 'Official site: ' + e.url + '\nVia BMI4U: ' + eventLink(e),
+      location: placeLine(e)
+    });
+    return 'https://calendar.google.com/calendar/render?' + q.toString();
+  }
+
+  function icsEscape(s) {
+    return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  }
+
+  function buildIcs(e) {
+    var r = calRange(e);
+    var now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    var lines = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BMI4U//Events//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:' + e.id + '@bmi4u.com',
+      'DTSTAMP:' + now,
+      r.allDay ? 'DTSTART;VALUE=DATE:' + r.start : 'DTSTART:' + r.start,
+      r.allDay ? 'DTEND;VALUE=DATE:' + r.end : 'DTEND:' + r.end,
+      'SUMMARY:' + icsEscape(e.name),
+      'LOCATION:' + icsEscape(placeLine(e)),
+      'DESCRIPTION:' + icsEscape((e.description ? e.description + '\n\n' : '') + 'Official site: ' + e.url),
+      'URL:' + e.url,
+      'END:VEVENT', 'END:VCALENDAR'
+    ];
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function downloadIcs(e) {
+    var blob = new Blob([buildIcs(e)], { type: 'text/calendar;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = e.id + '.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function whatsappUrl(e) {
+    var msg = e.name + '\n📅 ' + dateLine(e) + '\n📍 ' + e.city + ', ' + e.country + '\n' + eventLink(e);
+    return 'https://wa.me/?text=' + encodeURIComponent(msg);
+  }
+
+  function mapsUrl(e) {
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(placeLine(e));
+  }
+
+  /* ---------- Popup ---------- */
+  var modal = $('evModal');
+  var dialog = modal.querySelector('.ev-modal');
+
+  function findEvent(id) {
+    if (typeof id !== 'string' || !/^[a-z0-9-]{1,80}$/.test(id)) return null;
+    for (var i = 0; i < state.all.length; i++) if (state.all[i].id === id) return state.all[i];
+    return null;
+  }
+
+  function fillModal(e) {
+    var sport = E.SPORTS[e.sport];
+    var icon = $('evmIcon');
+    icon.textContent = sport.icon;
+    icon.style.background = sport.bg;
+
+    var w = whenTag(e);
+    var tag = $('evmWhen');
+    tag.textContent = w.text;
+    tag.className = 'ev-tag' + (w.live ? ' is-live' : '');
+    $('evmTitle').textContent = e.name;
+
+    $('evmDate').textContent = dateLine(e);
+    var t = E.timing(e, state.today);
+    $('evmLeft').textContent = t.ongoing ? 'Happening now' : t.daysUntil === 0 ? 'Happening today' : plural(t.daysUntil, 'day') + ' to go';
+    $('evmLeft').hidden = false;
+
+    $('evmPlace').textContent = placeLine(e);
+    $('evmMap').href = mapsUrl(e);
+
+    $('evmAboutRow').hidden = !e.description;
+    $('evmAbout').textContent = e.description || '';
+
+    var tags = $('evmTags');
+    tags.textContent = '';
+    tags.appendChild(el('span', 'ev-tag', sport.label));
+    (e.tags || []).forEach(function (x) { tags.appendChild(el('span', 'ev-tag', x)); });
+
+    $('evmGcal').href = googleCalUrl(e);
+    $('evmWa').href = whatsappUrl(e);
+    $('evmOfficial').href = e.url;
+    $('evmBmiText').textContent = BMI_TIPS[e.sport] || BMI_TIPS.other;
+  }
+
+  function openModal(e, opts) {
+    opts = opts || {};
+    if (!modal.hidden && state.openId === e.id) return;
+    if (modal.hidden) state.lastFocus = opts.trigger || document.activeElement;
+    state.openId = e.id;
+    fillModal(e);
+    modal.hidden = false;
+    document.body.classList.add('ev-modal-open');
+    dialog.scrollTop = 0;
+    dialog.focus();
+    if (opts.push) {
+      history.pushState({ evModal: e.id }, '', '#' + e.id);
+      state.pushed = true;
+    }
+    track('event_popup_open', { event_id: e.id, sport: e.sport });
+  }
+
+  function hideModal() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove('ev-modal-open');
+    state.openId = null;
+    if (state.lastFocus && document.contains(state.lastFocus)) state.lastFocus.focus();
+    state.lastFocus = null;
+  }
+
+  /* User closed the popup (X, Esc, outside tap). */
+  function requestClose() {
+    if (modal.hidden) return;
+    if (state.pushed) {
+      state.pushed = false;
+      history.back(); // popstate hides the popup
+    } else {
+      history.replaceState(null, '', location.pathname + location.search);
+      hideModal();
+    }
+  }
+
+  function bindModal() {
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-open]');
+      if (b) {
+        var e = findEvent(b.getAttribute('data-open'));
+        if (e) openModal(e, { push: true, trigger: b });
+      }
+      var tr = ev.target.closest('[data-ev-track]');
+      if (tr) track('events_click', { action: tr.getAttribute('data-ev-track'), event_id: state.openId || '' });
+    });
+
+    $('evmClose').addEventListener('click', requestClose);
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) requestClose(); });
+    $('evmIcs').addEventListener('click', function () {
+      var e = findEvent(state.openId);
+      if (e) downloadIcs(e);
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (modal.hidden) return;
+      if (ev.key === 'Escape') { ev.preventDefault(); requestClose(); return; }
+      if (ev.key !== 'Tab') return;
+      var f = Array.prototype.filter.call(
+        dialog.querySelectorAll('a[href], button:not([disabled])'),
+        function (n) { return !n.hidden && n.offsetParent !== null; }
+      );
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || document.activeElement === dialog)) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    });
+
+    window.addEventListener('popstate', syncFromHash);
+  }
+
+  /* Opens or closes the popup to match the URL hash (Back button, shared links). */
+  function syncFromHash() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var e = id ? findEvent(id) : null;
+    if (e) {
+      openModal(e, { push: false });
+    } else {
+      state.pushed = false;
+      hideModal();
+    }
+  }
+
+  /* ---------- Loading ---------- */
+  function setLoading(on) {
+    $('evLoading').hidden = !on;
+    $('evLists').setAttribute('aria-busy', on ? 'true' : 'false');
+  }
+
+  function showUpdated(data) {
+    var u = data && typeof data.updated === 'string' && E.isRealDate(data.updated) ? data.updated : null;
+    $('evUpdated').textContent = u ? 'List updated ' + fmtDate(u).slice(5) + '.' : '';
+  }
+
+  function load() {
+    setLoading(true);
+    $('evEmpty').hidden = true;
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, LOAD_TIMEOUT_MS);
+
+    fetch(DATA_URL, { cache: 'no-cache', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        clearTimeout(timer);
+        var res = E.parseEvents(data);
+        if (res.errors.length && window.console) console.warn('[BMI4U events] skipped invalid entries:', res.errors);
+        state.today = E.todayIST();
+        state.all = res.events.filter(function (e) {
+          var b = E.timing(e, state.today).bucket;
+          return b === 'today' || b === 'week' || b === 'later';
+        });
+        showUpdated(data);
+        setLoading(false);
+        fillSportSelect();
+        render();
+        if (location.hash) {
+          syncFromHash();
+          if (state.openId) history.replaceState({ evModal: state.openId }, '', location.href);
+        }
+      })
+      .catch(function (err) {
+        clearTimeout(timer);
+        if (window.console) console.warn('[BMI4U events] could not load events:', err);
+        state.all = [];
+        setLoading(false);
+        Object.keys(groups).forEach(function (k) { groups[k].hidden = true; });
+        $('evResults').textContent = '';
+        showEmpty('We couldn’t load events', 'Please check your internet connection and try again.', 'retry');
+      });
+  }
+
+  setRegion('all');
+  bindFilters();
+  bindModal();
+  load();
+})();

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upcoming Sports &amp; Fitness Events in India and the World - BMI4U</title>
+<link rel="icon" href="icon/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="icon/favicon-32x32.png?v=2" type="image/png" sizes="32x32">
+<link rel="icon" href="icon/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="icon/apple-touch-icon.png?v=2">
+<meta name="theme-color" content="#123a7a">
+<meta name="description" content="Upcoming marathons, cricket, football and fitness events in India and around the world for the next 30 days. Dates and times in IST.">
+<link rel="canonical" href="https://bmi4u.com/events.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/header.css?v=5">
+<link rel="stylesheet" href="css/logo.css">
+<link rel="stylesheet" href="css/footer.css">
+<link rel="stylesheet" href="css/events.css?v=1">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KLDGJVEJPN"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-KLDGJVEJPN');
+</script>
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo-link" aria-label="BMI4U - Go to home page"><div class="logo">BMI<span class="logo-accent">4U</span></div></a>
+    <div class="header-actions">
+      <a href="events.html" class="btn-events" aria-current="page"><span aria-hidden="true">📅</span> Events <span class="btn-events-new">NEW</span><span class="btn-events-dot" aria-hidden="true"></span></a>
+      <a href="onboarding.html" class="btn-business">Do Business with BMI4U <span class="arrow" aria-hidden="true">→</span></a>
+      <div class="badge-free"><span class="icon" aria-hidden="true">🎁</span> 100% FREE</div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="ev-hero">
+    <div class="container ev-hero-grid">
+      <div class="ev-hero-left">
+        <h1 class="ev-hero-title">Upcoming <span class="ev-accent">Sports &amp; Fitness</span> Events</h1>
+        <p class="ev-hero-sub">Stay active. Be healthy. Join the excitement!</p>
+        <p class="ev-hero-meta">All dates and times are in IST. <span id="evUpdated"></span></p>
+      </div>
+      <div class="ev-hero-badge" aria-hidden="true">
+        <span class="ev-cal-rings"><i></i><i></i></span>
+        <span class="ev-cal-top">Next</span>
+        <span class="ev-cal-num">30</span>
+        <span class="ev-cal-bottom">days</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FILTERS ===================== -->
+  <section class="container ev-filters-wrap" aria-label="Filter events">
+    <form class="ev-filters" id="evFilters" novalidate>
+      <div class="ev-region" role="radiogroup" aria-label="Region">
+        <button type="button" class="ev-chip" role="radio" data-region="india" aria-checked="false"><span aria-hidden="true">🇮🇳</span> India</button>
+        <button type="button" class="ev-chip" role="radio" data-region="world" aria-checked="false"><span aria-hidden="true">🌍</span> World</button>
+        <button type="button" class="ev-chip is-active" role="radio" data-region="all" aria-checked="true"><span aria-hidden="true">⭐</span> All</button>
+      </div>
+
+      <label class="ev-select-wrap">
+        <span class="sr-only">Sport</span>
+        <span class="ev-select-icon" aria-hidden="true">🏅</span>
+        <select id="evSport" class="ev-select">
+          <option value="all">All sports</option>
+        </select>
+      </label>
+
+      <div class="ev-search">
+        <label for="evCity" class="ev-search-label"><span aria-hidden="true">📍</span> City</label>
+        <input type="search" id="evCity" class="ev-search-input" placeholder="e.g. Mumbai" maxlength="40" autocomplete="off" spellcheck="false" aria-describedby="evCityError">
+        <button type="submit" class="ev-search-btn" aria-label="Search city">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        </button>
+      </div>
+    </form>
+    <p class="ev-field-error" id="evCityError" role="alert" hidden></p>
+    <p class="ev-results" id="evResults" aria-live="polite"></p>
+  </section>
+
+  <!-- ===================== LISTS ===================== -->
+  <div class="container ev-lists" id="evLists" aria-busy="true">
+    <div class="ev-loading" id="evLoading">
+      <span class="ev-spinner" aria-hidden="true"></span> Loading events…
+    </div>
+
+    <section class="ev-group" id="evGroupToday" hidden>
+      <div class="ev-group-head">
+        <h2 class="ev-group-title"><span aria-hidden="true">📅</span> Today</h2>
+        <span class="ev-group-count"></span>
+      </div>
+      <div class="ev-grid ev-grid-wide"></div>
+    </section>
+
+    <section class="ev-group" id="evGroupWeek" hidden>
+      <div class="ev-group-head">
+        <h2 class="ev-group-title"><span aria-hidden="true">🗓️</span> This week</h2>
+        <span class="ev-group-count"></span>
+      </div>
+      <div class="ev-grid"></div>
+    </section>
+
+    <section class="ev-group" id="evGroupLater" hidden>
+      <div class="ev-group-head">
+        <h2 class="ev-group-title"><span aria-hidden="true">📆</span> Later this month</h2>
+        <span class="ev-group-count"></span>
+      </div>
+      <div class="ev-grid"></div>
+    </section>
+
+    <div class="ev-empty" id="evEmpty" hidden>
+      <div class="ev-empty-icon" aria-hidden="true">🏟️</div>
+      <h2 class="ev-empty-title" id="evEmptyTitle">No events right now</h2>
+      <p class="ev-empty-text" id="evEmptyText">Please check back soon. New events are added regularly.</p>
+      <button type="button" class="btn btn-outline" id="evEmptyAction" hidden>Show all events</button>
+    </div>
+  </div>
+
+  <!-- ===================== BMI CTA ===================== -->
+  <section class="container ev-cta-wrap">
+    <div class="ev-cta">
+      <span class="ev-cta-icon" aria-hidden="true">👟</span>
+      <p class="ev-cta-text">Training for a run? <span class="ev-accent">Check your BMI!</span></p>
+      <a href="index.html" class="btn btn-primary ev-cta-btn" data-ev-track="cta_bmi">Check your BMI now <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="ev-disclaimer">Event details come from official schedules and may change. Please confirm on the organiser's official site before you travel or buy tickets. BMI4U is not linked to these organisers.</p>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="index.html" class="logo-link" aria-label="BMI4U - Go to home page"><div class="logo footer-logo">BMI<span class="logo-accent">4U</span></div></a>
+    <p class="footer-tag">Your trusted companion for a healthier, stronger you.</p>
+    <p class="footer-made">Made with ❤️ for a healthier you.</p>
+    <p class="footer-copy">© 2025 BMI4U.com | All Rights Reserved</p>
+  </div>
+</footer>
+
+<!-- ===================== EVENT DETAILS POPUP ===================== -->
+<div class="ev-modal-overlay" id="evModal" hidden>
+  <div class="ev-modal" role="dialog" aria-modal="true" aria-labelledby="evmTitle" tabindex="-1">
+    <button type="button" class="ev-modal-close" id="evmClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    <div class="evm-head">
+      <span class="evm-icon" id="evmIcon" aria-hidden="true"></span>
+      <div>
+        <span class="ev-tag" id="evmWhen"></span>
+        <h2 class="evm-title" id="evmTitle"></h2>
+      </div>
+    </div>
+
+    <ul class="evm-rows">
+      <li id="evmDateRow"><span class="evm-row-icon" aria-hidden="true">📅</span><div><strong id="evmDate"></strong><span class="evm-sub" id="evmLeft"></span></div></li>
+      <li id="evmPlaceRow"><span class="evm-row-icon" aria-hidden="true">📍</span><div><strong id="evmPlace"></strong><a class="evm-link" id="evmMap" target="_blank" rel="noopener noreferrer" data-ev-track="map">Open in Google Maps ↗</a></div></li>
+      <li id="evmAboutRow"><span class="evm-row-icon" aria-hidden="true">📝</span><div><p id="evmAbout"></p></div></li>
+      <li id="evmTagsRow"><span class="evm-row-icon" aria-hidden="true">🏷️</span><div class="evm-tags" id="evmTags"></div></li>
+    </ul>
+
+    <div class="evm-actions">
+      <a class="evm-btn" id="evmGcal" target="_blank" rel="noopener noreferrer" data-ev-track="calendar_google"><span aria-hidden="true">🗓️</span> Google Calendar</a>
+      <button type="button" class="evm-btn" id="evmIcs" data-ev-track="calendar_ics"><span aria-hidden="true">📲</span> Phone calendar</button>
+      <a class="evm-btn evm-btn-wa" id="evmWa" target="_blank" rel="noopener noreferrer" data-ev-track="share_whatsapp"><span aria-hidden="true">💬</span> Share on WhatsApp</a>
+      <a class="evm-btn evm-btn-primary" id="evmOfficial" target="_blank" rel="noopener noreferrer" data-ev-track="official_site">Official site ↗</a>
+    </div>
+
+    <div class="evm-bmi">
+      <p class="evm-bmi-text" id="evmBmiText"></p>
+      <a href="index.html" class="btn btn-primary evm-bmi-btn" data-ev-track="popup_bmi">Check your BMI <span aria-hidden="true">→</span></a>
+    </div>
+
+    <p class="evm-note">Details may change. Please confirm on the official site.</p>
+  </div>
+</div>
+
+<script src="js/events-data.js?v=1"></script>
+<script src="js/events.js?v=1"></script>
+</body>
+</html>
