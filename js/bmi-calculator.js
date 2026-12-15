@@ -45,6 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const sumBodyFat = document.getElementById('sumBodyFat');
   const sumWater = document.getElementById('sumWater');
   const sumGoal = document.getElementById('sumGoal');
+  const sumRangeSub = document.getElementById('sumRangeSub');
+  const sumCaloriesSub = document.getElementById('sumCaloriesSub');
+  const sumBodyFatSub = document.getElementById('sumBodyFatSub');
+  const sumWaterSub = document.getElementById('sumWaterSub');
+  const sumGoalSub = document.getElementById('sumGoalSub');
 
   const categoryCards = document.querySelectorAll('.category-card');
 
@@ -154,6 +159,77 @@ document.addEventListener('DOMContentLoaded', () => {
     genderButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.gender === g)));
   }
 
+  function setText(el, text) { if (el) el.textContent = text; }
+  // Colour of a grey/green sub-label: '' (green, good), 'warn' (orange), 'bad' (red), 'muted' (grey)
+  function setTone(el, tone) {
+    if (!el) return;
+    el.classList.remove('is-warn', 'is-bad', 'is-muted');
+    if (tone) el.classList.add('is-' + tone);
+  }
+
+  // Body-fat band (general adult ranges): Low / Healthy / High
+  function bodyFatLabel(bf, gender) {
+    const low = gender === 'male' ? 6 : 14;
+    const high = gender === 'male' ? 25 : 32;
+    if (bf < low) return 'Low';
+    if (bf >= high) return 'High';
+    return 'Healthy';
+  }
+
+  // Fills the "Your Health Summary" row. age/gender are optional:
+  // without them calories and body fat show "—" until they are entered.
+  function updateSummary(bmi, heightM, weightKg, age, gender) {
+    const category = getCategory(bmi);
+    const minKg = 18.5 * heightM * heightM;
+    const maxKg = 24.9 * heightM * heightM;
+    const water = weightKg * 0.033;
+    const hasPerson = age >= 1 && (gender === 'male' || gender === 'female' || gender === 'other');
+
+    setText(sumBmi, (Math.round(bmi * 10) / 10).toFixed(1));
+    setText(sumBmiCat, category.label);
+    setText(sumWeightRange, `${Math.round(minKg)} – ${Math.round(maxKg)} kg`);
+    if (weightKg > maxKg) setText(sumRangeSub, `${Math.ceil(weightKg - maxKg)} kg above range`);
+    else if (weightKg < minKg) setText(sumRangeSub, `${Math.ceil(minKg - weightKg)} kg below range`);
+    else setText(sumRangeSub, 'You are in range ✓');
+
+    if (hasPerson) {
+      const calories = estimateCalories(weightKg, heightM * 100, age, gender);
+      const bf = estimateBodyFat(bmi, age, gender);
+      setText(sumCalories, `${calories.toLocaleString()} kcal`);
+      setText(sumCaloriesSub, 'To maintain current weight');
+      setText(sumBodyFat, `${bf.toFixed(0)} %`);
+      setText(sumBodyFatSub, `${bodyFatLabel(bf, gender)} (estimate)`);
+    } else {
+      setText(sumCalories, '—');
+      setText(sumCaloriesSub, 'Add date of birth & gender');
+      setText(sumBodyFat, '—');
+      setText(sumBodyFatSub, 'Add date of birth & gender');
+    }
+
+    setText(sumWater, `${water.toFixed(1)} L`);
+    setText(sumWaterSub, 'Daily goal for your weight');
+    setText(sumGoal, goalForCategory(category.key));
+    if (category.key === 'normal') setText(sumGoalSub, 'Keep your current weight');
+    else if (weightKg > maxKg) setText(sumGoalSub, `About ${Math.ceil(weightKg - maxKg)} kg to healthy range`);
+    else setText(sumGoalSub, `About ${Math.ceil(minKg - weightKg)} kg to healthy range`);
+    const tone = { normal: '', underweight: 'warn', overweight: 'warn', obese: 'bad' }[category.key];
+    [sumBmiCat, sumRangeSub, sumGoalSub].forEach(el => setTone(el, tone));
+    setTone(sumCaloriesSub, hasPerson ? '' : 'muted');
+    setTone(sumBodyFatSub, !hasPerson ? 'muted'
+      : { Low: 'warn', Healthy: '', High: 'bad' }[bodyFatLabel(estimateBodyFat(bmi, age, gender), gender)]);
+    highlightCategoryCard(category.key);
+  }
+
+  // Age from the DOB field if it is complete and valid, else null
+  function currentAge() {
+    const v = dobInput.value.trim();
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(v)) return null;
+    const dob = parseDob(v);
+    if (!dob || dob > new Date()) return null;
+    const age = calculateAge(dob);
+    return age >= 1 && age <= MAX_AGE ? age : null;
+  }
+
   // Live preview while typing: needs only height + weight within limits
   function livePreview() {
     const h = parseFloat(heightInput.value);
@@ -167,6 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const bmi = weightKg / (heightM * heightM);
     if (bmi < 5 || bmi > 120) return;
     updatePreview(bmi, heightM);
+    updateSummary(bmi, heightM, weightKg, currentAge(), genderInput.value);
   }
 
   function highlightCategoryCard(catKey) {
@@ -282,21 +359,11 @@ document.addEventListener('DOMContentLoaded', () => {
     stepDots.forEach(dot => dot.classList.toggle('active', dot.dataset.step === '2'));
 
     // --- update health summary ---
-    const minHealthyKg = 18.5 * heightM * heightM;
-    const maxHealthyKg = 24.9 * heightM * heightM;
     const heightCm = heightM * 100;
-
     const calories = estimateCalories(weightKg, heightCm, age, gender);
     const bodyFat = estimateBodyFat(bmi, age, gender);
     const water = weightKg * 0.033;
-
-    sumBmi.textContent = bmiRounded.toFixed(1);
-    sumBmiCat.textContent = category.label;
-    sumWeightRange.textContent = `${Math.round(minHealthyKg)} – ${Math.round(maxHealthyKg)} kg`;
-    sumCalories.textContent = `${calories.toLocaleString()} kcal`;
-    sumBodyFat.textContent = `${bodyFat.toFixed(0)} %`;
-    sumWater.textContent = `${water.toFixed(1)} L`;
-    sumGoal.textContent = goalForCategory(category.key);
+    updateSummary(bmi, heightM, weightKg, age, gender);
 
     window.GymBMI.lastResult = {
       bmi: bmiRounded,
@@ -352,7 +419,8 @@ document.addEventListener('DOMContentLoaded', () => {
   updateWeightMax();
   [heightInput, weightInput].forEach(el => el.addEventListener('input', livePreview));
   [heightUnit, weightUnit].forEach(el => el.addEventListener('change', livePreview));
-  genderInput.addEventListener('change', syncGender);
+  genderInput.addEventListener('change', () => { syncGender(); livePreview(); });
+  dobInput.addEventListener('input', livePreview);
   genderButtons.forEach(btn => btn.addEventListener('click', () => {
     genderInput.value = btn.dataset.gender;
     genderInput.dispatchEvent(new Event('change', { bubbles: true }));

@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="css/hero.css">
 <link rel="stylesheet" href="css/bmi-preview.css?v=3">
 <link rel="stylesheet" href="css/report-banner.css">
-<link rel="stylesheet" href="css/summary.css">
+<link rel="stylesheet" href="css/summary.css?v=15">
 <link rel="stylesheet" href="css/categories.css">
 <link rel="stylesheet" href="css/tools.css">
 <link rel="stylesheet" href="css/why-choose.css">
@@ -309,31 +309,31 @@
         <span class="summary-icon">🎯</span>
         <p class="summary-label">Healthy Weight Range</p>
         <p class="summary-value" id="sumWeightRange">59 – 74 kg</p>
-        <p class="summary-sub">Target Range</p>
+        <p class="summary-sub" id="sumRangeSub">Target Range</p>
       </div>
       <div class="summary-card">
         <span class="summary-icon">🔥</span>
         <p class="summary-label">Daily Calories</p>
         <p class="summary-value" id="sumCalories">2,150 kcal</p>
-        <p class="summary-sub">Recommended</p>
+        <p class="summary-sub" id="sumCaloriesSub">Recommended</p>
       </div>
       <div class="summary-card">
         <span class="summary-icon">🧍</span>
         <p class="summary-label">Body Fat</p>
         <p class="summary-value" id="sumBodyFat">18 %</p>
-        <p class="summary-sub">Healthy</p>
+        <p class="summary-sub" id="sumBodyFatSub">Healthy</p>
       </div>
       <div class="summary-card">
         <span class="summary-icon">💧</span>
         <p class="summary-label">Water Intake</p>
         <p class="summary-value" id="sumWater">3.2 L</p>
-        <p class="summary-sub">Daily Goal</p>
+        <p class="summary-sub" id="sumWaterSub">Daily Goal</p>
       </div>
       <div class="summary-card">
         <span class="summary-icon">🎯</span>
         <p class="summary-label">Goal</p>
         <p class="summary-value" id="sumGoal">Maintain</p>
-        <p class="summary-sub">Current Weight</p>
+        <p class="summary-sub" id="sumGoalSub">Current Weight</p>
       </div>
     </div>
   </div>
@@ -658,7 +658,7 @@
 
 
 <script src="js/core.js"></script>
-<script src="js/bmi-calculator.js?v=12"></script>
+<script src="js/bmi-calculator.js?v=15"></script>
 <script src="js/patient-info-section.js"></script>
 <script src="js/bmi-summary-section.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
