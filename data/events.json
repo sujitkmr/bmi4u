@@ -1,0 +1,351 @@
+{
+  "updated": "2026-12-15",
+  "note": "Facts (name, date, venue) checked against official schedules. Descriptions are written by BMI4U. Times are IST.",
+  "events": [
+    {
+      "id": "ind-vs-sl-2nd-odi-bengaluru",
+      "name": "India vs Sri Lanka, 2nd ODI",
+      "sport": "cricket",
+      "region": "india",
+      "start": "2026-12-16",
+      "venue": "M. Chinnaswamy Stadium",
+      "city": "Bengaluru",
+      "country": "India",
+      "description": "The second match of India's three-game ODI series against Sri Lanka. A full day of 50-over cricket in Bengaluru.",
+      "tags": [
+        "ODI",
+        "International"
+      ],
+      "url": "https://www.bcci.tv/"
+    },
+    {
+      "id": "isl-mumbai-city-vs-mohun-bagan",
+      "name": "Mumbai City FC vs Mohun Bagan Super Giant",
+      "sport": "football",
+      "region": "india",
+      "start": "2026-12-17",
+      "time": "17:00",
+      "venue": "Andheri Sports Complex",
+      "city": "Mumbai",
+      "country": "India",
+      "description": "Indian Super League clash between two of the league's strongest sides.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "isl-bengaluru-vs-east-bengal",
+      "name": "Bengaluru FC vs East Bengal FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2026-12-17",
+      "time": "19:30",
+      "venue": "Sree Kanteerava Stadium",
+      "city": "Bengaluru",
+      "country": "India",
+      "description": "Evening Indian Super League fixture in Bengaluru between two clubs with big fan bases.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "ind-vs-sl-3rd-odi-ahmedabad",
+      "name": "India vs Sri Lanka, 3rd ODI",
+      "sport": "cricket",
+      "region": "india",
+      "start": "2026-12-19",
+      "venue": "Narendra Modi Stadium",
+      "city": "Ahmedabad",
+      "country": "India",
+      "description": "The final ODI of the series, played at the world's largest cricket stadium.",
+      "tags": [
+        "ODI",
+        "International"
+      ],
+      "url": "https://www.bcci.tv/"
+    },
+    {
+      "id": "tata-steel-world-25k-kolkata-2026",
+      "name": "Tata Steel World 25K Kolkata",
+      "sport": "running",
+      "region": "india",
+      "start": "2026-12-20",
+      "city": "Kolkata",
+      "country": "India",
+      "description": "Kolkata's biggest road race, with a 25 km elite race plus shorter runs for amateur runners.",
+      "tags": [
+        "25 km",
+        "Road race",
+        "Registration required"
+      ],
+      "url": "https://tatasteelworld25k.procam.in/"
+    },
+    {
+      "id": "ind-vs-sl-1st-t20i-rajkot",
+      "name": "India vs Sri Lanka, 1st T20I",
+      "sport": "cricket",
+      "region": "india",
+      "start": "2026-12-22",
+      "venue": "Saurashtra Cricket Association Stadium",
+      "city": "Rajkot",
+      "country": "India",
+      "description": "The T20 series against Sri Lanka begins in Rajkot. Fast-paced 20-over cricket.",
+      "tags": [
+        "T20I",
+        "International"
+      ],
+      "url": "https://www.bcci.tv/"
+    },
+    {
+      "id": "isl-fc-goa-vs-mohun-bagan",
+      "name": "FC Goa vs Mohun Bagan Super Giant",
+      "sport": "football",
+      "region": "india",
+      "start": "2026-12-22",
+      "time": "19:30",
+      "venue": "Fatorda Stadium",
+      "city": "Margao",
+      "country": "India",
+      "description": "Indian Super League night match in Goa.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "ind-vs-sl-2nd-t20i-cuttack",
+      "name": "India vs Sri Lanka, 2nd T20I",
+      "sport": "cricket",
+      "region": "india",
+      "start": "2026-12-24",
+      "venue": "Barabati Stadium",
+      "city": "Cuttack",
+      "country": "India",
+      "description": "Second T20 international of the series, on Christmas Eve in Cuttack.",
+      "tags": [
+        "T20I",
+        "International"
+      ],
+      "url": "https://www.bcci.tv/"
+    },
+    {
+      "id": "boxing-day-test-aus-vs-nz-2026",
+      "name": "Boxing Day Test: Australia vs New Zealand",
+      "sport": "cricket",
+      "region": "world",
+      "start": "2026-12-26",
+      "end": "2026-12-30",
+      "time": "05:00",
+      "venue": "Melbourne Cricket Ground",
+      "city": "Melbourne",
+      "country": "Australia",
+      "description": "Cricket's famous Boxing Day Test at the MCG. Play starts at 10:30 am in Melbourne, early morning in India.",
+      "tags": [
+        "Test match",
+        "5 days"
+      ],
+      "url": "https://www.cricket.com.au/"
+    },
+    {
+      "id": "sydney-hobart-yacht-race-2026",
+      "name": "Sydney to Hobart Yacht Race",
+      "sport": "sailing",
+      "region": "world",
+      "start": "2026-12-26",
+      "time": "07:30",
+      "city": "Sydney",
+      "country": "Australia",
+      "description": "The classic 628-nautical-mile ocean race starts from Sydney Harbour on Boxing Day afternoon, local time.",
+      "tags": [
+        "Ocean race"
+      ],
+      "url": "https://www.rolexsydneyhobart.com/"
+    },
+    {
+      "id": "ind-vs-sl-3rd-t20i-pune",
+      "name": "India vs Sri Lanka, 3rd T20I",
+      "sport": "cricket",
+      "region": "india",
+      "start": "2026-12-27",
+      "venue": "MCA Stadium",
+      "city": "Pune",
+      "country": "India",
+      "description": "The last match of Sri Lanka's tour of India.",
+      "tags": [
+        "T20I",
+        "International"
+      ],
+      "url": "https://www.bcci.tv/"
+    },
+    {
+      "id": "ind-vs-zim-1st-odi-kolkata",
+      "name": "India vs Zimbabwe, 1st ODI",
+      "sport": "cricket",
+      "region": "india",
+      "start": "2027-01-03",
+      "venue": "Eden Gardens",
+      "city": "Kolkata",
+      "country": "India",
+      "description": "India start the new year with an ODI series against Zimbabwe, opening at Eden Gardens.",
+      "tags": [
+        "ODI",
+        "International"
+      ],
+      "url": "https://www.bcci.tv/"
+    },
+    {
+      "id": "isl-bengaluru-vs-kerala-blasters",
+      "name": "Bengaluru FC vs Kerala Blasters FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-03",
+      "time": "19:30",
+      "venue": "Sree Kanteerava Stadium",
+      "city": "Bengaluru",
+      "country": "India",
+      "description": "A southern rivalry in the Indian Super League, usually one of the loudest games of the season.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "ind-vs-zim-2nd-odi-hyderabad",
+      "name": "India vs Zimbabwe, 2nd ODI",
+      "sport": "cricket",
+      "region": "india",
+      "start": "2027-01-06",
+      "venue": "Rajiv Gandhi International Stadium",
+      "city": "Hyderabad",
+      "country": "India",
+      "description": "Second ODI of the Zimbabwe series, in Hyderabad.",
+      "tags": [
+        "ODI",
+        "International"
+      ],
+      "url": "https://www.bcci.tv/"
+    },
+    {
+      "id": "isl-east-bengal-vs-fc-goa",
+      "name": "East Bengal FC vs FC Goa",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-09",
+      "time": "17:00",
+      "venue": "Salt Lake Stadium (VYBK)",
+      "city": "Kolkata",
+      "country": "India",
+      "description": "Indian Super League match at Kolkata's Salt Lake Stadium.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "ind-vs-zim-3rd-odi-mumbai",
+      "name": "India vs Zimbabwe, 3rd ODI",
+      "sport": "cricket",
+      "region": "india",
+      "start": "2027-01-09",
+      "venue": "Wankhede Stadium",
+      "city": "Mumbai",
+      "country": "India",
+      "description": "The series finale against Zimbabwe at the Wankhede.",
+      "tags": [
+        "ODI",
+        "International"
+      ],
+      "url": "https://www.bcci.tv/"
+    },
+    {
+      "id": "isl-mohun-bagan-vs-kerala-blasters",
+      "name": "Mohun Bagan Super Giant vs Kerala Blasters FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-10",
+      "time": "17:00",
+      "venue": "Salt Lake Stadium (VYBK)",
+      "city": "Kolkata",
+      "country": "India",
+      "description": "Indian Super League fixture between two of the country's best-supported clubs.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "australian-open-2027",
+      "name": "Australian Open 2027",
+      "sport": "tennis",
+      "region": "world",
+      "start": "2027-01-17",
+      "end": "2027-01-31",
+      "venue": "Melbourne Park",
+      "city": "Melbourne",
+      "country": "Australia",
+      "description": "The first Grand Slam of the tennis year. Main draw runs for two weeks, with the finals on 30 and 31 January.",
+      "tags": [
+        "Grand Slam",
+        "2 weeks"
+      ],
+      "url": "https://ausopen.com/"
+    },
+    {
+      "id": "tata-mumbai-marathon-2027",
+      "name": "Tata Mumbai Marathon 2027",
+      "sport": "running",
+      "region": "india",
+      "start": "2027-01-17",
+      "city": "Mumbai",
+      "country": "India",
+      "description": "India's biggest marathon, starting from Chhatrapati Shivaji Terminus. Full marathon, half marathon, 10K and a Dream Run for everyone.",
+      "tags": [
+        "42 km",
+        "Open to all",
+        "Registration required"
+      ],
+      "url": "https://tatamumbaimarathon.procam.in/"
+    },
+    {
+      "id": "ind-vs-aus-1st-test-nagpur",
+      "name": "India vs Australia, 1st Test",
+      "sport": "cricket",
+      "region": "india",
+      "start": "2027-01-21",
+      "end": "2027-01-25",
+      "city": "Nagpur",
+      "country": "India",
+      "description": "The Border-Gavaskar Trophy begins: the first of five Tests between India and Australia.",
+      "tags": [
+        "Test match",
+        "Border-Gavaskar Trophy"
+      ],
+      "url": "https://www.bcci.tv/"
+    },
+    {
+      "id": "ind-vs-aus-2nd-test-chennai",
+      "name": "India vs Australia, 2nd Test",
+      "sport": "cricket",
+      "region": "india",
+      "start": "2027-01-29",
+      "end": "2027-02-02",
+      "venue": "M. A. Chidambaram Stadium",
+      "city": "Chennai",
+      "country": "India",
+      "description": "Second Test of the Border-Gavaskar Trophy, on Chennai's spin-friendly pitch.",
+      "tags": [
+        "Test match",
+        "Border-Gavaskar Trophy"
+      ],
+      "url": "https://www.bcci.tv/"
+    }
+  ]
+}
