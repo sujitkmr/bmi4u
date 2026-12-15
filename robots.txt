@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /bmi4u-site-update/
+Disallow: /tests/
+Disallow: /scripts/
+
+Sitemap: https://bmi4u.com/sitemap.xml
