@@ -257,7 +257,11 @@ document.addEventListener('DOMContentLoaded', () => {
       categoryKey: category.key
     };
 
-    document.getElementById('bmiPreview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // Reveal the "Download Your Health Report" button (hidden until now)
+    const calcReportBtn = document.getElementById('calcReportBtn');
+    if (calcReportBtn) calcReportBtn.style.display = '';
+
+    (calcReportBtn || document.getElementById('bmiPreview')).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 
   /* ---------- DOB auto-formatting ---------- */
