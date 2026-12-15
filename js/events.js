@@ -30,11 +30,12 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var state = {
-    all: [],          // valid events inside the 30-day window
+    raw: [],          // every valid event in the file
+    all: [],          // valid events inside the 30-day window (never past ones)
     today: E.todayIST(),
     region: 'all',
     sport: 'all',
-    query: '',
+    stateName: 'all',
     openId: null,
     pushed: false,
     lastFocus: null
@@ -94,9 +95,13 @@
     return { text: 'In ' + t.daysUntil + ' days', live: false };
   }
 
+  function cityLine(e) {
+    return e.city + ', ' + (e.state && e.state !== e.city ? e.state : e.country);
+  }
+
   function placeLine(e) {
-    var city = e.city + ', ' + e.country;
-    return e.venue ? e.venue + ', ' + city : city;
+    var parts = [e.venue, e.city, e.state !== e.city ? e.state : null, e.country].filter(Boolean);
+    return parts.join(', ');
   }
 
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
@@ -132,7 +137,7 @@
 
     var l = el('p', 'ev-line');
     l.appendChild(el('span', null, '📍'));
-    l.appendChild(el('span', null, e.city + ', ' + e.country));
+    l.appendChild(el('span', null, cityLine(e)));
     l.firstChild.setAttribute('aria-hidden', 'true');
     body.appendChild(l);
 
@@ -156,7 +161,7 @@
   /* ---------- Render ---------- */
   function filtered() {
     return state.all.filter(function (e) {
-      return E.matches(e, { region: state.region, sport: state.sport, query: state.query });
+      return E.matches(e, { region: state.region, sport: state.sport, state: state.stateName });
     });
   }
 
@@ -179,7 +184,7 @@
     if (!total) {
       showEmpty('No events right now', 'Please check back soon. New events are added regularly.', null);
     } else if (!shown) {
-      showEmpty('No events match your filters', 'Try another city or sport, or show all events.', 'reset');
+      showEmpty('No events match your filters', state.stateName !== 'all' ? 'No events in ' + state.stateName + ' in the next ' + E.WINDOW_DAYS + ' days yet. Try another state or sport, or show all events.' : 'Try another sport, or show all events.', 'reset');
     } else {
       $('evEmpty').hidden = true;
     }
@@ -224,30 +229,128 @@
     });
   }
 
-  function applyCity() {
-    var input = $('evCity');
-    var res = E.cleanQuery(input.value);
-    var err = $('evCityError');
-    if (res.error) {
-      err.textContent = res.error;
-      err.hidden = false;
-      input.setAttribute('aria-invalid', 'true');
-      state.query = '';
-    } else {
-      err.hidden = true;
-      err.textContent = '';
-      input.removeAttribute('aria-invalid');
-      state.query = res.value;
-    }
+  /* ---------- State dropdown (searchable) ---------- */
+  var stateUI = { open: false, options: [], active: -1 };
+
+  function stateCounts() {
+    var c = {};
+    state.all.forEach(function (e) {
+      if (e.state && E.matches(e, { sport: state.sport })) c[e.state] = (c[e.state] || 0) + 1;
+    });
+    return c;
+  }
+
+  function renderStateList() {
+    var list = $('evStateList');
+    var text = $('evStateSearch').value;
+    var counts = stateCounts();
+    var names = E.searchStates(text);
+    var items = (text.trim() ? [] : ['all']).concat(names);
+    list.textContent = '';
+    stateUI.options = items;
+    items.forEach(function (name, i) {
+      var li = el('li', 'ev-state-opt');
+      li.id = 'evStateOpt' + i;
+      li.setAttribute('role', 'option');
+      li.setAttribute('data-value', name);
+      li.setAttribute('aria-selected', name === state.stateName ? 'true' : 'false');
+      li.appendChild(el('span', 'ev-state-name', name === 'all' ? 'All states' : name));
+      var n = name === 'all' ? 0 : (counts[name] || 0);
+      if (n) li.appendChild(el('span', 'ev-state-count', plural(n, 'event')));
+      else if (name !== 'all') li.classList.add('is-empty');
+      list.appendChild(li);
+    });
+    $('evStateNone').hidden = items.length > 0;
+    var sel = items.indexOf(state.stateName);
+    setActive(text.trim() ? 0 : (sel > -1 ? sel : 0));
+  }
+
+  function setActive(i) {
+    var opts = $('evStateList').children;
+    if (!opts.length) { stateUI.active = -1; $('evStateSearch').removeAttribute('aria-activedescendant'); return; }
+    i = Math.max(0, Math.min(i, opts.length - 1));
+    if (stateUI.active > -1 && opts[stateUI.active]) opts[stateUI.active].classList.remove('is-active');
+    stateUI.active = i;
+    opts[i].classList.add('is-active');
+    $('evStateSearch').setAttribute('aria-activedescendant', opts[i].id);
+    var list = $('evStateList'), o = opts[i];
+    if (o.offsetTop < list.scrollTop) list.scrollTop = o.offsetTop;
+    else if (o.offsetTop + o.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = o.offsetTop + o.offsetHeight - list.clientHeight;
+  }
+
+  function openStates() {
+    if (stateUI.open) return;
+    stateUI.open = true;
+    $('evStatePanel').hidden = false;
+    $('evStateBtn').setAttribute('aria-expanded', 'true');
+    $('evStateSearch').value = '';
+    renderStateList();
+    $('evStateSearch').focus();
+  }
+
+  function closeStates(focusBtn) {
+    if (!stateUI.open) return;
+    stateUI.open = false;
+    $('evStatePanel').hidden = true;
+    $('evStateBtn').setAttribute('aria-expanded', 'false');
+    if (focusBtn) $('evStateBtn').focus();
+  }
+
+  /* Only names from the list are accepted; anything else falls back to All states. */
+  function setStateFilter(name) {
+    if (name !== 'all' && !E.isState(name)) name = 'all';
+    state.stateName = name;
+    $('evStateLabel').textContent = name === 'all' ? 'All states' : name;
+    $('evStateBtn').classList.toggle('is-set', name !== 'all');
+  }
+
+  function chooseState(name) {
+    setStateFilter(name);
+    if (name !== 'all' && state.region === 'world') setRegion('india');
+    closeStates(true);
     render();
+    track('events_filter', { filter: 'state', value: state.stateName });
+  }
+
+  function bindStates() {
+    $('evStateBtn').addEventListener('click', function () {
+      if (stateUI.open) closeStates(true); else openStates();
+    });
+    $('evStateBtn').addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); openStates(); }
+    });
+    $('evStateSearch').addEventListener('input', renderStateList);
+    $('evStateSearch').addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); setActive(stateUI.active + 1); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); setActive(stateUI.active - 1); }
+      else if (ev.key === 'Home') { ev.preventDefault(); setActive(0); }
+      else if (ev.key === 'End') { ev.preventDefault(); setActive(stateUI.options.length - 1); }
+      else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        if (stateUI.active > -1) chooseState(stateUI.options[stateUI.active]);
+      } else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeStates(true); }
+      else if (ev.key === 'Tab') closeStates(false);
+    });
+    $('evStateList').addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+    $('evStateList').addEventListener('click', function (ev) {
+      var li = ev.target.closest('.ev-state-opt');
+      if (li) chooseState(li.getAttribute('data-value'));
+    });
+    $('evStateList').addEventListener('mousemove', function (ev) {
+      var li = ev.target.closest('.ev-state-opt');
+      if (li) { var i = Array.prototype.indexOf.call(this.children, li); if (i !== stateUI.active) setActive(i); }
+    });
+    document.addEventListener('click', function (ev) {
+      if (stateUI.open && !$('evState').contains(ev.target)) closeStates(false);
+    });
   }
 
   function resetFilters() {
     setRegion('all');
     state.sport = 'all';
     $('evSport').value = 'all';
-    $('evCity').value = '';
-    applyCity();
+    setStateFilter('all');
+    render();
   }
 
   function bindFilters() {
@@ -255,6 +358,7 @@
     chips.forEach(function (b, i) {
       b.addEventListener('click', function () {
         setRegion(b.getAttribute('data-region'));
+        if (state.region === 'world') setStateFilter('all');
         render();
         track('events_filter', { filter: 'region', value: state.region });
       });
@@ -275,17 +379,7 @@
       track('events_filter', { filter: 'sport', value: state.sport });
     });
 
-    var timer;
-    $('evCity').addEventListener('input', function () {
-      clearTimeout(timer);
-      timer = setTimeout(applyCity, 200);
-    });
-    $('evFilters').addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      clearTimeout(timer);
-      applyCity();
-      if (state.query) track('events_search', { search_term: state.query });
-    });
+    $('evFilters').addEventListener('submit', function (ev) { ev.preventDefault(); });
 
     $('evEmptyAction').addEventListener('click', function () {
       if (this.getAttribute('data-action') === 'retry') load();
@@ -365,7 +459,7 @@
   }
 
   function whatsappUrl(e) {
-    var msg = e.name + '\n📅 ' + dateLine(e) + '\n📍 ' + e.city + ', ' + e.country + '\n' + eventLink(e);
+    var msg = e.name + '\n📅 ' + dateLine(e) + '\n📍 ' + cityLine(e) + '\n' + eventLink(e);
     return 'https://wa.me/?text=' + encodeURIComponent(msg);
   }
 
@@ -419,6 +513,7 @@
 
   function openModal(e, opts) {
     opts = opts || {};
+    if (!inWindow(e)) return;
     if (!modal.hidden && state.openId === e.id) return;
     if (modal.hidden) state.lastFocus = opts.trigger || document.activeElement;
     state.openId = e.id;
@@ -502,6 +597,26 @@
     }
   }
 
+  /* ---------- 30-day window (past events never show) ---------- */
+  function inWindow(e) {
+    var b = E.timing(e, state.today).bucket;
+    return b === 'today' || b === 'week' || b === 'later';
+  }
+
+  function applyWindow() {
+    state.today = E.todayIST();
+    state.all = state.raw.filter(inWindow);
+  }
+
+  /* If the page stays open past midnight IST, drop events that have ended. */
+  function checkNewDay() {
+    if (!state.raw.length || E.todayIST() === state.today) return;
+    applyWindow();
+    fillSportSelect();
+    render();
+    if (state.openId && !findEvent(state.openId)) requestClose();
+  }
+
   /* ---------- Loading ---------- */
   function setLoading(on) {
     $('evLoading').hidden = !on;
@@ -528,11 +643,8 @@
         clearTimeout(timer);
         var res = E.parseEvents(data);
         if (res.errors.length && window.console) console.warn('[BMI4U events] skipped invalid entries:', res.errors);
-        state.today = E.todayIST();
-        state.all = res.events.filter(function (e) {
-          var b = E.timing(e, state.today).bucket;
-          return b === 'today' || b === 'week' || b === 'later';
-        });
+        state.raw = res.events;
+        applyWindow();
         showUpdated(data);
         setLoading(false);
         fillSportSelect();
@@ -540,6 +652,7 @@
         if (location.hash) {
           syncFromHash();
           if (state.openId) history.replaceState({ evModal: state.openId }, '', location.href);
+          else history.replaceState(null, '', location.pathname + location.search);
         }
       })
       .catch(function (err) {
@@ -555,6 +668,9 @@
 
   setRegion('all');
   bindFilters();
+  bindStates();
+  setInterval(checkNewDay, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkNewDay(); });
   bindModal();
   load();
 })();

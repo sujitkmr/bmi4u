@@ -30,6 +30,16 @@
   };
 
   var REGIONS = ['india', 'world'];
+
+  /* All 28 states and 8 union territories, A to Z */
+  var STATES = [
+    'Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar',
+    'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa',
+    'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka',
+    'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya',
+    'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
+    'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'
+  ];
   var WINDOW_DAYS = 30;
   var ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -90,6 +100,8 @@
     if (!isNonEmptyString(e.country, 60)) errs.push('country is required (max 60 chars)');
     if (e.region === 'india' && typeof e.country === 'string' && e.country !== 'India') errs.push('region "india" needs country "India"');
     if (e.region === 'world' && e.country === 'India') errs.push('event in India must use region "india"');
+    if (e.region === 'india' && STATES.indexOf(e.state) === -1) errs.push('state must be an Indian state or union territory name, e.g. "Maharashtra"');
+    if (e.region === 'world' && e.state !== undefined) errs.push('state is only for events in India');
     if (e.description !== undefined && !isNonEmptyString(e.description, 240)) errs.push('description must be text (max 240 chars)');
     if (e.tags !== undefined) {
       if (!Array.isArray(e.tags) || e.tags.length > 6 || e.tags.some(function (t) { return !isNonEmptyString(t, 30); })) {
@@ -151,31 +163,25 @@
     return g;
   }
 
-  /* ---------- Search ---------- */
-
-  var MAX_QUERY = 40;
-  var QUERY_RE = /^[\p{L}\p{M}\s.'-]*$/u;
+  /* ---------- Filters ---------- */
 
   function fold(s) {
-    return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   }
 
-  /* Cleans the city box. Returns { value, error }. */
-  function cleanQuery(raw) {
-    var v = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
-    if (v.length > MAX_QUERY) return { value: v.slice(0, MAX_QUERY), error: 'Please keep the city name under ' + MAX_QUERY + ' letters.' };
-    if (!QUERY_RE.test(v)) return { value: '', error: 'Please use letters only, for example "Mumbai".' };
-    return { value: v, error: '' };
+  /* States whose name contains the typed text (case and spacing ignored) */
+  function searchStates(text) {
+    var q = fold(text).slice(0, 40);
+    if (!q) return STATES.slice();
+    return STATES.filter(function (st) { return fold(st).indexOf(q) !== -1; });
   }
+
+  function isState(v) { return STATES.indexOf(v) !== -1; }
 
   function matches(e, f) {
     if (f.region && f.region !== 'all' && e.region !== f.region) return false;
     if (f.sport && f.sport !== 'all' && e.sport !== f.sport) return false;
-    if (f.query) {
-      var q = fold(f.query);
-      var hay = fold([e.city, e.venue, e.country].join(' '));
-      if (hay.indexOf(q) === -1) return false;
-    }
+    if (f.state && f.state !== 'all' && e.state !== f.state) return false;
     return true;
   }
 
@@ -183,7 +189,7 @@
     SPORTS: SPORTS,
     REGIONS: REGIONS,
     WINDOW_DAYS: WINDOW_DAYS,
-    MAX_QUERY: MAX_QUERY,
+    STATES: STATES,
     isRealDate: isRealDate,
     dayNumber: dayNumber,
     todayIST: todayIST,
@@ -192,7 +198,8 @@
     timing: timing,
     sortEvents: sortEvents,
     groupEvents: groupEvents,
-    cleanQuery: cleanQuery,
+    searchStates: searchStates,
+    isState: isState,
     matches: matches
   };
 });

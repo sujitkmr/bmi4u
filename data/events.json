@@ -10,6 +10,7 @@
       "start": "2026-12-16",
       "venue": "M. Chinnaswamy Stadium",
       "city": "Bengaluru",
+      "state": "Karnataka",
       "country": "India",
       "description": "The second match of India's three-game ODI series against Sri Lanka. A full day of 50-over cricket in Bengaluru.",
       "tags": [
@@ -27,6 +28,7 @@
       "time": "17:00",
       "venue": "Andheri Sports Complex",
       "city": "Mumbai",
+      "state": "Maharashtra",
       "country": "India",
       "description": "Indian Super League clash between two of the league's strongest sides.",
       "tags": [
@@ -44,6 +46,7 @@
       "time": "19:30",
       "venue": "Sree Kanteerava Stadium",
       "city": "Bengaluru",
+      "state": "Karnataka",
       "country": "India",
       "description": "Evening Indian Super League fixture in Bengaluru between two clubs with big fan bases.",
       "tags": [
@@ -60,6 +63,7 @@
       "start": "2026-12-19",
       "venue": "Narendra Modi Stadium",
       "city": "Ahmedabad",
+      "state": "Gujarat",
       "country": "India",
       "description": "The final ODI of the series, played at the world's largest cricket stadium.",
       "tags": [
@@ -75,6 +79,7 @@
       "region": "india",
       "start": "2026-12-20",
       "city": "Kolkata",
+      "state": "West Bengal",
       "country": "India",
       "description": "Kolkata's biggest road race, with a 25 km elite race plus shorter runs for amateur runners.",
       "tags": [
@@ -92,6 +97,7 @@
       "start": "2026-12-22",
       "venue": "Saurashtra Cricket Association Stadium",
       "city": "Rajkot",
+      "state": "Gujarat",
       "country": "India",
       "description": "The T20 series against Sri Lanka begins in Rajkot. Fast-paced 20-over cricket.",
       "tags": [
@@ -109,6 +115,7 @@
       "time": "19:30",
       "venue": "Fatorda Stadium",
       "city": "Margao",
+      "state": "Goa",
       "country": "India",
       "description": "Indian Super League night match in Goa.",
       "tags": [
@@ -125,6 +132,7 @@
       "start": "2026-12-24",
       "venue": "Barabati Stadium",
       "city": "Cuttack",
+      "state": "Odisha",
       "country": "India",
       "description": "Second T20 international of the series, on Christmas Eve in Cuttack.",
       "tags": [
@@ -174,6 +182,7 @@
       "start": "2026-12-27",
       "venue": "MCA Stadium",
       "city": "Pune",
+      "state": "Maharashtra",
       "country": "India",
       "description": "The last match of Sri Lanka's tour of India.",
       "tags": [
@@ -190,6 +199,7 @@
       "start": "2027-01-03",
       "venue": "Eden Gardens",
       "city": "Kolkata",
+      "state": "West Bengal",
       "country": "India",
       "description": "India start the new year with an ODI series against Zimbabwe, opening at Eden Gardens.",
       "tags": [
@@ -207,6 +217,7 @@
       "time": "19:30",
       "venue": "Sree Kanteerava Stadium",
       "city": "Bengaluru",
+      "state": "Karnataka",
       "country": "India",
       "description": "A southern rivalry in the Indian Super League, usually one of the loudest games of the season.",
       "tags": [
@@ -223,6 +234,7 @@
       "start": "2027-01-06",
       "venue": "Rajiv Gandhi International Stadium",
       "city": "Hyderabad",
+      "state": "Telangana",
       "country": "India",
       "description": "Second ODI of the Zimbabwe series, in Hyderabad.",
       "tags": [
@@ -240,6 +252,7 @@
       "time": "17:00",
       "venue": "Salt Lake Stadium (VYBK)",
       "city": "Kolkata",
+      "state": "West Bengal",
       "country": "India",
       "description": "Indian Super League match at Kolkata's Salt Lake Stadium.",
       "tags": [
@@ -256,6 +269,7 @@
       "start": "2027-01-09",
       "venue": "Wankhede Stadium",
       "city": "Mumbai",
+      "state": "Maharashtra",
       "country": "India",
       "description": "The series finale against Zimbabwe at the Wankhede.",
       "tags": [
@@ -273,6 +287,7 @@
       "time": "17:00",
       "venue": "Salt Lake Stadium (VYBK)",
       "city": "Kolkata",
+      "state": "West Bengal",
       "country": "India",
       "description": "Indian Super League fixture between two of the country's best-supported clubs.",
       "tags": [
@@ -305,6 +320,7 @@
       "region": "india",
       "start": "2027-01-17",
       "city": "Mumbai",
+      "state": "Maharashtra",
       "country": "India",
       "description": "India's biggest marathon, starting from Chhatrapati Shivaji Terminus. Full marathon, half marathon, 10K and a Dream Run for everyone.",
       "tags": [
@@ -322,6 +338,7 @@
       "start": "2027-01-21",
       "end": "2027-01-25",
       "city": "Nagpur",
+      "state": "Maharashtra",
       "country": "India",
       "description": "The Border-Gavaskar Trophy begins: the first of five Tests between India and Australia.",
       "tags": [
@@ -339,6 +356,7 @@
       "end": "2027-02-02",
       "venue": "M. A. Chidambaram Stadium",
       "city": "Chennai",
+      "state": "Tamil Nadu",
       "country": "India",
       "description": "Second Test of the Border-Gavaskar Trophy, on Chennai's spin-friendly pitch.",
       "tags": [

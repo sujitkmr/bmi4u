@@ -110,10 +110,11 @@
 }
 
 /* =========================================================
-   EVENTS LINK (v1.8)
-   One eye-catching "Events" pill in the header actions, plus
-   a slim full-width strip under the header on small screens
-   (the header row has no spare width on phones).
+   EVENTS LINK (v1.8, red "live" style since v1.9)
+   One eye-catching red "Events" button with a blinking live
+   dot in the header actions, plus a slim red strip under the
+   header on small screens (the header row has no spare width
+   on phones).
    ========================================================= */
 
 .btn-events {
@@ -127,60 +128,49 @@
   border-radius: 999px;
   white-space: nowrap;
   color: #fff;
-  background: linear-gradient(135deg, #123a7a 0%, #1f56b3 100%);
-  box-shadow: 0 4px 12px rgba(18, 58, 122, 0.28);
+  background: linear-gradient(135deg, #e6483a 0%, #c8202e 100%);
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: events-glow 1.6s ease-in-out infinite;
+  transition: transform 0.2s ease;
 }
 
 .btn-events:hover,
-.btn-events:focus-visible {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(18, 58, 122, 0.35);
-}
+.btn-events:focus-visible { transform: translateY(-1px); }
 
 .btn-events:focus-visible {
-  outline: 2px solid #123a7a;
+  outline: 2px solid var(--red);
   outline-offset: 3px;
+}
+
+/* Soft red glow that breathes around the button */
+@keyframes events-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(230, 48, 62, 0.55); }
+  50%      { box-shadow: 0 0 0 7px rgba(230, 48, 62, 0); }
+}
+
+/* Blinking white "live" dot */
+.btn-events-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  flex-shrink: 0;
+  animation: events-blink 1s steps(2, start) infinite;
+}
+
+@keyframes events-blink {
+  to { visibility: hidden; }
 }
 
 .btn-events-new {
   font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #fff;
-  background: var(--red);
+  color: var(--red);
+  background: #fff;
   padding: 2px 6px;
   border-radius: 999px;
 }
-
-/* Pulsing dot that draws the eye */
-.btn-events-dot {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--red);
-  border: 2px solid #fff;
-}
-
-.btn-events-dot::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  background: var(--red);
-  animation: events-pulse 1.8s ease-out infinite;
-}
-
-@keyframes events-pulse {
-  0%   { transform: scale(1);   opacity: 0.6; }
-  100% { transform: scale(2.6); opacity: 0; }
-}
-
-.btn-events[aria-current="page"] .btn-events-dot { display: none; }
 
 /* Mobile strip (hidden on larger screens) */
 .events-strip { display: none; }
@@ -190,9 +180,8 @@
 
   .events-strip {
     display: block;
-    background: linear-gradient(90deg, #eaf1fc 0%, #f5f8fe 100%);
-    border-bottom: 1px solid #dbe5f5;
-    color: #123a7a;
+    background: linear-gradient(90deg, #e6483a 0%, #c8202e 100%);
+    color: #fff;
     text-decoration: none;
   }
 
@@ -217,6 +206,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .btn-events,
-  .events-strip .events-strip-arrow { transition: none; }
-  .btn-events-dot::after { animation: none; display: none; }
+  .btn-events-live,
+  .events-strip .events-strip-arrow { animation: none; transition: none; }
 }

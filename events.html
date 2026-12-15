@@ -14,10 +14,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/header.css?v=5">
+<link rel="stylesheet" href="css/header.css?v=6">
 <link rel="stylesheet" href="css/logo.css">
 <link rel="stylesheet" href="css/footer.css">
-<link rel="stylesheet" href="css/events.css?v=1">
+<link rel="stylesheet" href="css/events.css?v=2">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-KLDGJVEJPN"></script>
 <script>
@@ -34,7 +34,7 @@
   <div class="container header-inner">
     <a href="index.html" class="logo-link" aria-label="BMI4U - Go to home page"><div class="logo">BMI<span class="logo-accent">4U</span></div></a>
     <div class="header-actions">
-      <a href="events.html" class="btn-events" aria-current="page"><span aria-hidden="true">📅</span> Events <span class="btn-events-new">NEW</span><span class="btn-events-dot" aria-hidden="true"></span></a>
+      <a href="events.html" class="btn-events" aria-current="page"><span class="btn-events-live" aria-hidden="true"></span> Events <span class="btn-events-new">NEW</span></a>
       <a href="onboarding.html" class="btn-business">Do Business with BMI4U <span class="arrow" aria-hidden="true">→</span></a>
       <div class="badge-free"><span class="icon" aria-hidden="true">🎁</span> 100% FREE</div>
     </div>
@@ -77,15 +77,23 @@
         </select>
       </label>
 
-      <div class="ev-search">
-        <label for="evCity" class="ev-search-label"><span aria-hidden="true">📍</span> City</label>
-        <input type="search" id="evCity" class="ev-search-input" placeholder="e.g. Mumbai" maxlength="40" autocomplete="off" spellcheck="false" aria-describedby="evCityError">
-        <button type="submit" class="ev-search-btn" aria-label="Search city">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <div class="ev-state" id="evState">
+        <button type="button" class="ev-state-btn" id="evStateBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="evStatePanel">
+          <span class="ev-state-pin" aria-hidden="true">📍</span>
+          <span class="sr-only">State: </span><span class="ev-state-label" id="evStateLabel">All states</span>
+          <svg class="ev-state-chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
+        <div class="ev-state-panel" id="evStatePanel" hidden>
+          <div class="ev-state-search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input type="text" id="evStateSearch" placeholder="Search state" maxlength="40" autocomplete="off" spellcheck="false"
+                   role="combobox" aria-expanded="true" aria-controls="evStateList" aria-autocomplete="list" aria-label="Search state">
+          </div>
+          <ul class="ev-state-list" id="evStateList" role="listbox" aria-label="States"></ul>
+          <p class="ev-state-none" id="evStateNone" hidden>No state found. Try another spelling.</p>
+        </div>
       </div>
     </form>
-    <p class="ev-field-error" id="evCityError" role="alert" hidden></p>
     <p class="ev-results" id="evResults" aria-live="polite"></p>
   </section>
 
@@ -187,7 +195,7 @@
   </div>
 </div>
 
-<script src="js/events-data.js?v=1"></script>
-<script src="js/events.js?v=1"></script>
+<script src="js/events-data.js?v=2"></script>
+<script src="js/events.js?v=2"></script>
 </body>
 </html>

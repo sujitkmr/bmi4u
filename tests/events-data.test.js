@@ -6,7 +6,7 @@ const E = require('../js/events-data.js');
 
 const good = () => ({
   id: 'sample-run-2027', name: 'Sample Run', sport: 'running', region: 'india',
-  start: '2027-01-10', city: 'Pune', country: 'India', url: 'https://example.org/'
+  start: '2027-01-10', city: 'Pune', state: 'Maharashtra', country: 'India', url: 'https://example.org/'
 });
 
 test('valid event passes', () => assert.deepStrictEqual(E.validateEvent(good()), []));
@@ -82,24 +82,35 @@ test('groupEvents sorts by date then time', () => {
   assert.deepStrictEqual(g.week.map((e) => e.id), ['c', 'b', 'a']);
 });
 
-test('city search cleaning', () => {
-  assert.deepStrictEqual(E.cleanQuery('  new   delhi '), { value: 'new delhi', error: '' });
-  assert.deepStrictEqual(E.cleanQuery(''), { value: '', error: '' });
-  assert.ok(E.cleanQuery('<script>').error);
-  assert.ok(E.cleanQuery('Mumbai123').error);
-  assert.ok(E.cleanQuery('x'.repeat(41)).error);
-  assert.strictEqual(E.cleanQuery("St. John's").error, '');
-  assert.strictEqual(E.cleanQuery('मुंबई').error, '');
+test('state list and search', () => {
+  assert.strictEqual(E.STATES.length, 36);
+  assert.deepStrictEqual(E.searchStates('  west   BENGAL '), ['West Bengal']);
+  assert.strictEqual(E.searchStates('pradesh').length, 5);
+  assert.strictEqual(E.searchStates('').length, 36);
+  assert.deepStrictEqual(E.searchStates('<script>'), []);
+  assert.ok(E.isState('Kerala'));
+  assert.ok(!E.isState('kerala'));
+  assert.ok(!E.isState('Mumbai'));
 });
 
-test('matches filters by region, sport and city/venue', () => {
-  const e = Object.assign(good(), { venue: 'Balewadi Stadium' });
-  assert.ok(E.matches(e, { region: 'all', sport: 'all', query: '' }));
-  assert.ok(E.matches(e, { region: 'india', sport: 'running', query: 'PUNE' }));
-  assert.ok(E.matches(e, { query: 'balewadi' }));
+test('state is required for India events and only allowed for India', () => {
+  const a = good(); delete a.state;
+  assert.ok(E.validateEvent(a).length);
+  const b = good(); b.state = 'Bombay';
+  assert.ok(E.validateEvent(b).length);
+  const c = Object.assign(good(), { region: 'world', country: 'Australia', state: 'Victoria' });
+  assert.ok(E.validateEvent(c).length);
+  delete c.state;
+  assert.deepStrictEqual(E.validateEvent(c), []);
+});
+
+test('matches filters by region, sport and state', () => {
+  const e = good();
+  assert.ok(E.matches(e, { region: 'all', sport: 'all', state: 'all' }));
+  assert.ok(E.matches(e, { region: 'india', sport: 'running', state: 'Maharashtra' }));
   assert.ok(!E.matches(e, { region: 'world' }));
   assert.ok(!E.matches(e, { sport: 'cricket' }));
-  assert.ok(!E.matches(e, { query: 'Delhi' }));
+  assert.ok(!E.matches(e, { state: 'Kerala' }));
 });
 
 test('shipped data/events.json is valid', () => {
