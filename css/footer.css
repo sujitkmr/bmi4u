@@ -8,3 +8,9 @@
 .footer-logo { justify-content: center; margin-bottom: 10px; }
 .footer-tag { font-size: 0.85rem; color: var(--gray-500); margin-bottom: 14px; }
 .footer-made, .footer-copy { font-size: 0.76rem; color: var(--gray-500); margin-top: 4px; }
+
+/* v1.17: small "BMI guides" link line */
+.footer-guides { font-size: 0.76rem; color: var(--gray-500); margin: 0 auto 12px; max-width: 720px; line-height: 1.8; }
+.footer-guides a { color: #123a7a; font-weight: 600; white-space: nowrap; }
+.footer-guides a:hover { text-decoration: underline; }
+.footer-guides .sep { margin: 0 2px; opacity: .6; }
