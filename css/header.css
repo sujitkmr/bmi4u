@@ -264,3 +264,23 @@
   .btn-events::after,
   .events-strip::after { display: none; }
 }
+
+/* =========================================================
+   STICKY HEADER (v1.14)
+   The header and the phone Events strip are wrapped in
+   .site-top, which stays pinned to the top while scrolling.
+   White background matches the page so nothing shows through;
+   the look of the header is unchanged.
+   ========================================================= */
+.site-top {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #fff;
+}
+
+/* Keep in-page jumps from landing under the pinned header */
+html { scroll-padding-top: 84px; }
+@media (max-width: 760px) {
+  html { scroll-padding-top: 116px; }
+}
