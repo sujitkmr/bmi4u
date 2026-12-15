@@ -110,7 +110,7 @@
 }
 
 /* =========================================================
-   EVENTS LINK (v1.8, red "live" style since v1.9)
+   EVENTS LINK (v1.8, red "live" style since v1.9; v1.10: brand navy + red, heartbeat, ripple, shine)
    One eye-catching red "Events" button with a blinking live
    dot in the header actions, plus a slim red strip under the
    header on small screens (the header row has no spare width
@@ -128,10 +128,39 @@
   border-radius: 999px;
   white-space: nowrap;
   color: #fff;
-  background: linear-gradient(135deg, #e6483a 0%, #c8202e 100%);
+  background: linear-gradient(135deg, #123a7a 0%, #1f56b3 100%);
+  border: 1.5px solid #e6483a;
   text-decoration: none;
-  animation: events-glow 1.6s ease-in-out infinite;
+  overflow: hidden;
+  animation: events-glow 1.4s ease-out infinite, events-beat 1.4s ease-in-out infinite;
   transition: transform 0.2s ease;
+}
+
+/* Light sweep that runs across the button (v1.10) */
+.btn-events::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 100%);
+  transform: translateX(-120%) skewX(-20deg);
+  animation: events-shine 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes events-shine {
+  0%, 35% { transform: translateX(-120%) skewX(-20deg); }
+  75%, 100% { transform: translateX(260%) skewX(-20deg); }
+}
+
+/* Heartbeat: two quick pulses, then rest (v1.10) */
+@keyframes events-beat {
+  0%, 60%, 100% { transform: scale(1); }
+  12% { transform: scale(1.09); }
+  24% { transform: scale(1); }
+  36% { transform: scale(1.07); }
 }
 
 .btn-events:hover,
@@ -142,10 +171,11 @@
   outline-offset: 3px;
 }
 
-/* Soft red glow that breathes around the button */
+/* Double red ring that ripples out from the button (stronger since v1.10) */
 @keyframes events-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(230, 48, 62, 0.55); }
-  50%      { box-shadow: 0 0 0 7px rgba(230, 48, 62, 0); }
+  0%   { box-shadow: 0 4px 14px rgba(200, 32, 46, 0.45), 0 0 0 0 rgba(230, 48, 62, 0.75), 0 0 0 0 rgba(230, 48, 62, 0.45); }
+  70%  { box-shadow: 0 4px 14px rgba(200, 32, 46, 0.45), 0 0 0 9px rgba(230, 48, 62, 0), 0 0 0 16px rgba(230, 48, 62, 0); }
+  100% { box-shadow: 0 4px 14px rgba(200, 32, 46, 0.45), 0 0 0 0 rgba(230, 48, 62, 0), 0 0 0 0 rgba(230, 48, 62, 0); }
 }
 
 /* Blinking white "live" dot */
@@ -153,7 +183,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #fff;
+  background: #ff4d4d;
+  box-shadow: 0 0 0 2px rgba(255, 77, 77, 0.35), 0 0 6px #ff4d4d;
   flex-shrink: 0;
   animation: events-blink 1s steps(2, start) infinite;
 }
@@ -166,10 +197,16 @@
   font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: var(--red);
-  background: #fff;
+  color: #fff;
+  background: #e6483a;
   padding: 2px 6px;
   border-radius: 999px;
+  animation: events-new-flash 0.9s steps(2, start) infinite;
+}
+
+/* NEW badge flashes red / white (v1.10) */
+@keyframes events-new-flash {
+  to { background: #fff; color: #e6483a; }
 }
 
 /* Mobile strip (hidden on larger screens) */
@@ -180,7 +217,10 @@
 
   .events-strip {
     display: block;
-    background: linear-gradient(90deg, #e6483a 0%, #c8202e 100%);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, #123a7a 0%, #1f56b3 100%);
+    border-bottom: 2px solid #e6483a;
     color: #fff;
     text-decoration: none;
   }
@@ -198,14 +238,29 @@
   }
 
   .events-strip .btn-events-new { flex-shrink: 0; }
+  .events-strip::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 30%;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+    transform: translateX(-120%) skewX(-20deg);
+    animation: events-shine 2.4s ease-in-out infinite;
+    pointer-events: none;
+  }
   .events-strip .events-strip-arrow { transition: transform 0.2s ease; }
   .events-strip:hover .events-strip-arrow,
   .events-strip:focus-visible .events-strip-arrow { transform: translateX(3px); }
-  .events-strip:focus-visible { outline: 2px solid #123a7a; outline-offset: -2px; }
+  .events-strip:focus-visible { outline: 2px solid #e6483a; outline-offset: -2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .btn-events,
   .btn-events-live,
+  .btn-events-new,
   .events-strip .events-strip-arrow { animation: none; transition: none; }
+  .btn-events::after,
+  .events-strip::after { display: none; }
 }
