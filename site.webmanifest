@@ -1,0 +1,14 @@
+{
+  "name": "BMI4U - BMI Calculator & Health Report",
+  "short_name": "BMI4U",
+  "description": "Free BMI calculator with WHO and Asian-Indian cut-offs, plus a free BMI report, diet report and diet chart.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#123a7a",
+  "icons": [
+    { "src": "/icon/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

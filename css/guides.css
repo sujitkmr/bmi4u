@@ -25,8 +25,9 @@
 .gd-units button.on{background:#fff;color:#123a7a;box-shadow:0 1px 4px rgba(18,58,122,.12)}
 .gd-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .gd-field label{display:block;font-size:13px;font-weight:600;color:#33445f;margin-bottom:6px}
-.gd-field input{width:100%;border:1px solid #d5e0e8;border-radius:10px;padding:11px 12px;font-size:15px;color:#1b2b45;outline:0}
-.gd-field input:focus{border-color:#123a7a;box-shadow:0 0 0 3px rgba(18,58,122,.12)}
+.gd-field input,.gd-field select{background:#fff;width:100%;border:1px solid #d5e0e8;border-radius:10px;padding:11px 12px;font-size:15px;color:#1b2b45;outline:0}
+.gd-field input:focus,.gd-field select:focus{border-color:#123a7a;box-shadow:0 0 0 3px rgba(18,58,122,.12)}
+.gd-row > .gd-field:only-child{grid-column:1/-1}
 .gd-ftin{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .gd-btn{width:100%;margin-top:4px;border-radius:10px;padding:13px 18px;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(90deg,#e5323b,#f0433f);box-shadow:0 8px 18px rgba(229,50,59,.22)}
 .gd-btn:hover{filter:brightness(1.04)}
