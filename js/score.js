@@ -43,7 +43,7 @@
   }
 
   function getJson(url) {
-    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+    return fetch(url + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     });
