@@ -1,19 +1,20 @@
 {
-  "updated": "2026-12-16T11:51:26Z",
+  "updated": "2026-12-16T12:49:29Z",
   "scores": {
     "ind-vs-sl-2nd-odi-bengaluru": {
       "status": "live",
-      "summary": "India batting first after Sri Lanka chose to bowl. Five wickets down with eight overs left.",
+      "summary": "India posted 397/8 in 50 overs. Sri Lanka need 398 to win.",
       "teams": [
-        { "name": "India", "short": "IND", "score": "340/5", "detail": "41.5 ov", "batting": true },
+        { "name": "India", "short": "IND", "score": "397/8", "detail": "50 ov" },
         { "name": "Sri Lanka", "short": "SL" }
       ],
       "highlights": [
+        { "label": "Top scorer", "value": "Rohit Sharma 179" },
+        { "label": "Also", "value": "Ishan Kishan fifty" },
         { "label": "Toss", "value": "Sri Lanka won and chose to bowl" },
-        { "label": "Format", "value": "ODI, 50 overs" },
         { "label": "Series", "value": "Sri Lanka lead 1-0 after the 1st ODI" }
       ],
-      "updatedAt": "2026-12-16T11:51:26Z",
+      "updatedAt": "2026-12-16T12:49:29Z",
       "source": "BMI4U (public match reports)"
     }
   }
