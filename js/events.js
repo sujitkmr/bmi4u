@@ -190,7 +190,7 @@
   function loadScores() {
     var known = {};
     state.raw.forEach(function (e) { known[e.id] = true; });
-    return fetch(SCORES_URL, { cache: 'no-cache' })
+    return fetch(SCORES_URL + '?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (data) {
         var res = S.parseScores(data, known);
@@ -730,7 +730,7 @@
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, LOAD_TIMEOUT_MS);
 
-    fetch(DATA_URL, { cache: 'no-cache', signal: ctrl ? ctrl.signal : undefined })
+    fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
