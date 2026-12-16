@@ -606,6 +606,7 @@
   function applyWindow() {
     state.today = E.todayIST();
     state.all = state.raw.filter(inWindow);
+    writeStructuredData();
   }
 
   /* If the page stays open past midnight IST, drop events that have ended. */
@@ -615,6 +616,43 @@
     fillSportSelect();
     render();
     if (state.openId && !findEvent(state.openId)) requestClose();
+  }
+
+  /* ---------- SEO: Event structured data (v1.18) ----------
+     Adds a schema.org Event list for the upcoming events so Google
+     can show them as event results. Invisible on the page. */
+  function writeStructuredData() {
+    try {
+      var tz = '+05:30';
+      var items = state.all.slice(0, 50).map(function (ev) {
+        var start = ev.time ? ev.start + 'T' + ev.time + ':00' + tz : ev.start;
+        var addr = { '@type': 'PostalAddress', addressCountry: ev.country };
+        if (ev.city) addr.addressLocality = ev.city;
+        if (ev.state) addr.addressRegion = ev.state;
+        var item = {
+          '@type': 'SportsEvent',
+          name: ev.name,
+          startDate: start,
+          eventStatus: 'https://schema.org/EventScheduled',
+          eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+          location: { '@type': 'Place', name: ev.venue || ev.city || ev.country, address: addr },
+          description: ev.description,
+          url: 'https://bmi4u.com/events.html#' + encodeURIComponent(ev.id)
+        };
+        if (ev.end) item.endDate = ev.end;
+        if (ev.url) item.sameAs = ev.url;
+        return item;
+      });
+      var el = document.getElementById('evStructuredData');
+      if (!items.length) { if (el) el.remove(); return; }
+      if (!el) {
+        el = document.createElement('script');
+        el.type = 'application/ld+json';
+        el.id = 'evStructuredData';
+        document.head.appendChild(el);
+      }
+      el.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': items });
+    } catch (e) { /* never break the page for SEO data */ }
   }
 
   /* ---------- Loading ---------- */
