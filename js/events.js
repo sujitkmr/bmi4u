@@ -31,6 +31,7 @@
 
   var state = {
     raw: [],          // every valid event in the file
+    scores: {},       // valid scores by event id
     all: [],          // valid events inside the 30-day window (never past ones)
     today: E.todayIST(),
     region: 'all',
@@ -141,7 +142,22 @@
     l.firstChild.setAttribute('aria-hidden', 'true');
     body.appendChild(l);
 
-    if (e.description) body.appendChild(el('p', 'ev-desc', e.description));
+    var sc = scoreFor(e);
+    if (sc) {
+      c.classList.add('has-score');
+      var strip = el('a', 'ev-score' + (S.isLive(sc) ? ' is-live' : ''));
+      strip.href = scoreUrl(e);
+      strip.setAttribute('data-ev-track', 'tile_score');
+      strip.setAttribute('aria-label', S.STATUSES[sc.status].label + ': ' + S.tileLine(sc) + '. Open score page');
+      var lab = el('span', 'ev-score-label');
+      if (S.isLive(sc)) lab.appendChild(el('span', 'ev-score-dot'));
+      lab.appendChild(document.createTextNode(S.STATUSES[sc.status].label));
+      strip.appendChild(lab);
+      strip.appendChild(el('span', 'ev-score-text', S.tileLine(sc)));
+      strip.appendChild(el('span', 'ev-score-go', '→'));
+      strip.lastChild.setAttribute('aria-hidden', 'true');
+      body.appendChild(strip);
+    } else if (e.description) body.appendChild(el('p', 'ev-desc', e.description));
 
     var foot = el('div', 'ev-card-foot');
     var w = whenTag(e);
@@ -156,6 +172,48 @@
 
     c.appendChild(body);
     return c;
+  }
+
+  /* ---------- Scores (data/scores.json, kept by BMI4U) ---------- */
+  var S = window.BMI4UScores;
+  var SCORES_URL = 'data/scores.json';
+  var SCORES_REFRESH_MS = 5 * 60 * 1000; // re-read our scores file every 5 minutes
+
+  /* Scores show only for events that are on today (never past ones). */
+  function scoreFor(e) {
+    var s = state.scores[e.id];
+    return s && E.timing(e, state.today).bucket === 'today' ? s : null;
+  }
+
+  function scoreUrl(e) { return 'score.html?e=' + encodeURIComponent(e.id); }
+
+  function loadScores() {
+    var known = {};
+    state.raw.forEach(function (e) { known[e.id] = true; });
+    return fetch(SCORES_URL, { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        var res = S.parseScores(data, known);
+        if (res.errors.length && window.console) console.warn('[BMI4U scores] skipped invalid entries:', res.errors);
+        var before = JSON.stringify(state.scores);
+        state.scores = res.scores;
+        if (JSON.stringify(state.scores) !== before) render();
+      })
+      .catch(function () { /* scores are optional; tiles work without them */ });
+  }
+
+  /* Tap anywhere on a tile that has a score opens the score page. */
+  function bindScoreTiles() {
+    document.addEventListener('click', function (ev) {
+      if (ev.defaultPrevented || ev.button !== 0) return;
+      var c = ev.target.closest('.ev-card.has-score');
+      if (!c || ev.target.closest('a, button')) return;
+      var e = findEvent(c.getAttribute('data-id'));
+      if (e) { track('events_click', { action: 'tile_score', event_id: e.id }); location.href = scoreUrl(e); }
+    });
+    setInterval(function () {
+      if (!document.hidden && state.all.some(function (e) { return E.timing(e, state.today).bucket === 'today'; })) loadScores();
+    }, SCORES_REFRESH_MS);
   }
 
   /* ---------- Render ---------- */
@@ -687,6 +745,7 @@
         setLoading(false);
         fillSportSelect();
         render();
+        loadScores();
         if (location.hash) {
           syncFromHash();
           if (state.openId) history.replaceState({ evModal: state.openId }, '', location.href);
@@ -710,5 +769,6 @@
   setInterval(checkNewDay, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) checkNewDay(); });
   bindModal();
+  bindScoreTiles();
   load();
 })();

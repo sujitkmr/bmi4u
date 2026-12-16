@@ -438,3 +438,48 @@ body.ev-modal-open { overflow: hidden; }
 @media (max-width: 360px) {
   .evm-actions { grid-template-columns: 1fr; }
 }
+
+/* ---------- Score strip on tiles (v1.20) ---------- */
+.ev-card.has-score { cursor: pointer; }
+.ev-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #f5f8fd;
+  border: 1px solid #dbe3f0;
+  color: #123a7a;
+  font-size: 0.82rem;
+  font-weight: 700;
+  min-width: 0;
+}
+.ev-score:hover { border-color: #123a7a; }
+.ev-score.is-live { background: #fff5f5; border-color: #fecaca; }
+.ev-score-label {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #123a7a;
+  color: #fff;
+}
+.ev-score.is-live .ev-score-label { background: var(--red); }
+.ev-score-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  animation: ev-score-blink 1s steps(2, start) infinite;
+}
+@keyframes ev-score-blink { to { visibility: hidden; } }
+.ev-score-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-score-go { flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) { .ev-score-dot { animation: none; } }
