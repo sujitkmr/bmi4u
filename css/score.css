@@ -1,0 +1,82 @@
+/* =========================================================
+   SCORE.CSS
+   Score page (score.html). Builds on events.css.
+   ========================================================= */
+
+.sc-wrap { padding-top: 22px; padding-bottom: 46px; max-width: 820px; }
+.sc-back { display: inline-flex; gap: 6px; font-size: 0.88rem; font-weight: 600; color: #123a7a; }
+.sc-back:hover { text-decoration: underline; }
+
+.sc-card {
+  margin-top: 16px;
+  background: #fff;
+  border: 1px solid #e3eaf5;
+  border-radius: 20px;
+  box-shadow: var(--shadow-card-lg);
+  padding: 24px;
+}
+.sc-head { display: flex; gap: 14px; align-items: center; }
+.sc-icon { width: 60px; height: 60px; }
+.sc-head-text { min-width: 0; }
+.sc-title { margin-top: 4px; font-family: 'Sora', 'Inter', sans-serif; font-size: 1.4rem; line-height: 1.25; color: #123a7a; }
+.sc-meta { margin-top: 4px; font-size: 0.84rem; color: var(--gray-500); }
+
+.sc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #123a7a;
+  color: #fff;
+}
+.sc-status.is-live { background: var(--red); }
+.sc-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: ev-score-blink 1s steps(2, start) infinite; }
+
+.sc-board {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, #f3f7fd 0%, #fff5f5 100%);
+  border: 1px solid #e3eaf5;
+  border-radius: 16px;
+  padding: 18px;
+}
+.sc-team { text-align: center; min-width: 0; }
+.sc-team-name { font-weight: 700; color: var(--gray-700); font-size: 0.95rem; }
+.sc-team-score { font-family: 'Sora', 'Inter', sans-serif; font-size: 2rem; font-weight: 800; color: #123a7a; line-height: 1.2; margin-top: 4px; word-break: break-word; }
+.sc-team.is-batting .sc-team-score { color: var(--red); }
+.sc-team-detail { font-size: 0.8rem; color: var(--gray-500); }
+.sc-bat { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--red); background: #fdecea; padding: 1px 6px; border-radius: 999px; vertical-align: middle; }
+.sc-vs { font-weight: 800; color: var(--gray-500); font-size: 0.85rem; }
+
+.sc-summary { margin-top: 14px; font-size: 1.02rem; font-weight: 700; color: var(--dark); text-align: center; }
+
+.sc-stats { margin-top: 20px; }
+.sc-sub { font-size: 1rem; color: #123a7a; margin-bottom: 10px; }
+.sc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sc-stat { background: #fafcff; border: 1px solid #e3eaf5; border-radius: 12px; padding: 10px 12px; }
+.sc-stat dt { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--gray-500); }
+.sc-stat dd { margin-top: 2px; font-size: 0.9rem; font-weight: 600; color: var(--dark); }
+
+.sc-updated { margin-top: 16px; font-size: 0.78rem; color: var(--gray-500); text-align: center; }
+.sc-stale { margin-top: 6px; font-size: 0.8rem; font-weight: 600; color: var(--red-dark); text-align: center; }
+.sc-actions { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sc-cta { margin-top: 26px; }
+.sc-loading { margin-top: 16px; }
+
+@media (max-width: 600px) {
+  .sc-card { padding: 18px; }
+  .sc-title { font-size: 1.15rem; }
+  .sc-board { grid-template-columns: 1fr; gap: 6px; padding: 14px; }
+  .sc-vs { text-align: center; }
+  .sc-team-score { font-size: 1.6rem; }
+  .sc-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .sc-dot { animation: none; } }
