@@ -1,0 +1,83 @@
+/* =========================================================
+   HEALTH-GUIDES.CSS (v1.19)
+   Home page "Free Health Tools & Guides" section: links to the
+   3 calculator pages and 5 guide pages. Same card style as the
+   Tools and BMI Categories sections.
+   ========================================================= */
+
+.hg-section { padding: 56px 0 10px; }
+.hg-sub {
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--gray-500);
+  max-width: 620px;
+  margin: -14px auto 28px;
+}
+.hg-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  margin: 0 0 12px;
+}
+.hg-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 26px;
+}
+.hg-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--gray-100);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.hg-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-lg); border-color: #fecaca; }
+.hg-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  margin-bottom: 14px;
+}
+.hg-icon.blue { background: var(--blue-bg); }
+.hg-icon.green { background: var(--green-bg); }
+.hg-icon.orange { background: var(--orange-bg); }
+.hg-icon.purple { background: var(--purple-bg); }
+.hg-icon.pink { background: var(--pink-bg); }
+.hg-icon.yellow { background: var(--yellow-bg); }
+.hg-card h3 { font-size: 1rem; margin-bottom: 6px; color: var(--dark); }
+.hg-card p { font-size: 0.82rem; color: var(--gray-500); margin-bottom: 14px; }
+.hg-go { margin-top: auto; font-size: 0.85rem; font-weight: 700; color: var(--red); }
+
+.hg-grid.hg-five { grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.hg-five .hg-card { padding: 18px; }
+
+@media (max-width: 1100px) {
+  .hg-grid.hg-five { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 980px) {
+  .hg-grid, .hg-grid.hg-five { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .hg-grid, .hg-grid.hg-five { grid-template-columns: 1fr; gap: 10px; margin-bottom: 22px; }
+  .hg-card, .hg-five .hg-card {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    column-gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+  }
+  .hg-icon { width: 36px; height: 36px; font-size: 1rem; margin: 0; grid-row: 1 / span 2; }
+  .hg-card h3 { font-size: 0.95rem; margin: 0; }
+  .hg-card p { font-size: 0.78rem; margin: 2px 0 0; grid-column: 2; }
+  .hg-go { grid-column: 3; grid-row: 1 / span 2; margin: 0; font-size: 1.1rem; }
+  .hg-go-text { display: none; }
+}
