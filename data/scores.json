@@ -1,21 +1,21 @@
 {
-  "updated": "2026-12-16T20:20:05+05:30",
+  "updated": "2026-12-16T21:20:03+05:30",
   "scores": {
     "ind-vs-sl-2nd-odi-bengaluru": {
       "status": "live",
-      "summary": "Sri Lanka 136/5 after 21.1 overs, needing 262 more runs from 173 balls to win.",
+      "summary": "Sri Lanka 181/6 after 26.3 overs, needing 217 more runs from 141 balls to win.",
       "teams": [
         { "name": "India", "short": "IND", "score": "397/8", "detail": "50 ov" },
-        { "name": "Sri Lanka", "short": "SL", "score": "136/5", "detail": "21.1 ov", "batting": true }
+        { "name": "Sri Lanka", "short": "SL", "score": "181/6", "detail": "26.3 ov", "batting": true }
       ],
       "highlights": [
         { "label": "Top scorer", "value": "Rohit Sharma 179 (122)" },
-        { "label": "Sri Lanka opener", "value": "Pathum Nissanka 43 (36)" },
-        { "label": "India wickets", "value": "Gurnoor Brar 2, Mohammed Siraj 1, Jasprit Bumrah 1" },
+        { "label": "At the crease", "value": "Dunith Wellalage 37* (19), Wanindu Hasaranga 4* (9)" },
+        { "label": "Best bowling for India", "value": "Gurnoor Brar 2/51" },
         { "label": "Best bowling for SL", "value": "Dasun Shanaka 2/41" },
         { "label": "Series", "value": "Sri Lanka lead 1-0 after the 1st ODI" }
       ],
-      "updatedAt": "2026-12-16T20:20:05+05:30",
+      "updatedAt": "2026-12-16T21:20:03+05:30",
       "source": "BMI4U (public match reports)"
     }
   }
