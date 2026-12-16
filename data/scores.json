@@ -1,4 +1,19 @@
 {
-  "updated": null,
-  "scores": {}
+  "updated": "2026-12-16T11:04:59Z",
+  "scores": {
+    "ind-vs-sl-2nd-odi-bengaluru": {
+      "status": "live",
+      "summary": "India batting first. Rohit Sharma has scored a century.",
+      "teams": [
+        { "name": "India", "short": "IND", "score": "248/2", "detail": "31.4 ov", "batting": true },
+        { "name": "Sri Lanka", "short": "SL" }
+      ],
+      "highlights": [
+        { "label": "Format", "value": "ODI, 50 overs" },
+        { "label": "Series", "value": "Sri Lanka lead 1-0 after the 1st ODI" }
+      ],
+      "updatedAt": "2026-12-16T11:04:59Z",
+      "source": "BMI4U (public match reports)"
+    }
+  }
 }
