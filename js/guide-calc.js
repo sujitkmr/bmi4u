@@ -1,5 +1,5 @@
 /* BMI4U - quick BMI calculator on the guide pages (v1.17; v1.25 starts in the unit marked .on; v1.28 Hindi text when data-lang="hi").
-   Shows the BMI, the WHO category and the Asian-Indian category,
+   Shows the BMI, the WHO category and the Asian category (v1.29: WHO range first),
    plus the healthy weight range for the entered height. */
 (function () {
   var form = document.getElementById('gdCalc');
@@ -11,7 +11,7 @@
   var TXT = HI ? {
     errH: 'कृपया 100 से 250 सेमी के बीच लंबाई डालें।', errW: 'कृपया 20 से 300 किलो के बीच वज़न डालें।',
     cat: { 'Underweight': 'कम वज़न', 'Normal weight': 'सामान्य वज़न', 'Overweight': 'अधिक वज़न', 'Obese': 'मोटापा' },
-    asian: 'भारतीय', healthy: function (cm, lo, ha, hw) { return Math.round(cm) + ' सेमी के लिए स्वस्थ वज़न: <strong>' + lo + '–' + ha + ' किलो</strong> (भारतीय सीमा) या ' + lo + '–' + hw + ' किलो (WHO)।'; },
+    asian: 'एशियाई', healthy: function (cm, lo, ha, hw) { return Math.round(cm) + ' सेमी के लिए स्वस्थ वज़न: <strong>' + lo + '–' + hw + ' किलो</strong> (WHO) या ' + lo + '–' + ha + ' किलो (एशियाई सीमा)।'; },
     cta: 'अपनी मुफ़्त BMI रिपोर्ट, डाइट रिपोर्ट और डाइट चार्ट पाएं →'
   } : null;
 
@@ -68,10 +68,10 @@
       '<div class="gd-result-bmi">' + bmi.toFixed(1) + '<small>kg/m²</small></div>' +
       '<div class="gd-tags">' +
         '<span class="gd-tag ' + w[1] + '">WHO: ' + w[0] + '</span>' +
-        '<span class="gd-tag ' + a[1] + '">Asian-Indian: ' + a[0] + '</span>' +
+        '<span class="gd-tag ' + a[1] + '">Asian cut-offs: ' + a[0] + '</span>' +
       '</div>' +
-      '<p>Healthy weight for ' + Math.round(cm) + ' cm: <strong>' + lo.toFixed(1) + '–' + hiAsian.toFixed(1) +
-      ' kg</strong> (Asian-Indian cut-off) or ' + lo.toFixed(1) + '–' + hiWho.toFixed(1) + ' kg (WHO).</p>' +
+      '<p>Healthy weight for ' + Math.round(cm) + ' cm: <strong>' + lo.toFixed(1) + '–' + hiWho.toFixed(1) +
+      ' kg</strong> (WHO) or ' + lo.toFixed(1) + '–' + hiAsian.toFixed(1) + ' kg (Asian cut-offs).</p>' +
       '<p><a href="index.html">Get your free BMI report, diet report and diet chart →</a></p>';
     r.classList.add('show');
     if (typeof window.gtag === 'function') {
