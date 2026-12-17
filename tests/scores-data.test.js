@@ -36,3 +36,10 @@ test('shipped data/scores.json is valid', () => {
   const r = S.parseScores(require('../data/scores.json'), Object.fromEntries(require('../data/events.json').events.map((e) => [e.id, true])));
   assert.deepStrictEqual(r.errors, []);
 });
+
+test('widget slug is optional and must be a safe slug', () => {
+  const base = { status: 'live', summary: 'x', updatedAt: '2026-12-16T10:00:00Z' };
+  assert.deepStrictEqual(S.validateScore(Object.assign({}, base, { widget: 'india-vs-sri-lanka-2nd-odi' })), []);
+  assert.ok(S.validateScore(Object.assign({}, base, { widget: '../evil' })).length);
+  assert.ok(S.validateScore(Object.assign({}, base, { widget: 'a"onload' })).length);
+});

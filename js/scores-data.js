@@ -60,6 +60,7 @@
     if (!isIsoTime(s.updatedAt)) errs.push('updatedAt must be a date-time like 2026-12-16T10:30:00+05:30');
     if (!optStr(s.source, 40)) errs.push('source must be text (max 40)');
     if (s.sourceUrl !== undefined && !isHttps(s.sourceUrl)) errs.push('sourceUrl must be an https:// link');
+    if (s.widget !== undefined && (typeof s.widget !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.widget) || s.widget.length > 120)) errs.push('widget must be a SportScore match slug (lowercase letters, digits, dashes)');
     if (!s.summary && !s.teams && !s.highlights) errs.push('needs a summary, teams or highlights');
     return errs;
   }

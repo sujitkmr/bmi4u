@@ -119,6 +119,29 @@
     $('scCard').hidden = false;
   }
 
+  // Free live widget from SportScore (no key, no signup; their terms ask for the visible
+  // "Powered by SportScore" link kept in score.html). Only for cricket on match day.
+  var WIDGET_BASE = 'https://sportscore.com/embed/';
+  function showLiveWidget(ev, s) {
+    var box = $('scLive');
+    if (ev.sport !== 'cricket') { box.hidden = true; return; }
+    var slug = s && s.widget;
+    var src = WIDGET_BASE + (slug ? 'match/cricket/' + slug + '/' : 'tracker/cricket/live/') + '?theme=light';
+    var frame = box.querySelector('iframe');
+    if (!frame || frame.getAttribute('src') !== src) {
+      var holder = $('scLiveFrame');
+      holder.textContent = '';
+      frame = document.createElement('iframe');
+      frame.setAttribute('src', src);
+      frame.setAttribute('title', 'Live cricket score for ' + ev.name);
+      frame.setAttribute('loading', 'lazy');
+      frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+      holder.appendChild(frame);
+    }
+    box.hidden = false;
+  }
+
   function load(first) {
     var id = eventId();
     if (!id) { showEmpty('No event chosen', 'Pick a match from the events page to see its score.'); return; }
@@ -140,11 +163,13 @@
         if (!s || t.bucket !== 'today') {
           var when = t.bucket === 'today' ? 'It’s on today' + (ev.time ? ' from ' + fmtTime(ev.time) : '') + '. The score shows here once play starts.' : 'It starts on ' + fmtDate(ev.start) + (ev.time ? ' at ' + fmtTime(ev.time) : '') + '. The score shows here on match day.';
           showEmpty(ev.name, when);
+          if (t.bucket === 'today') showLiveWidget(ev, s);
           clearTimeout(timer);
           if (t.bucket === 'today') timer = setTimeout(function () { load(false); }, REFRESH_MS);
           return;
         }
         render(ev, s);
+        showLiveWidget(ev, s);
         if (first) track('score_page_view', { event_id: id, status: s.status });
         clearTimeout(timer);
         timer = setTimeout(function () { load(false); }, REFRESH_MS);
