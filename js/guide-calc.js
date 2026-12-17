@@ -1,10 +1,11 @@
-/* BMI4U - quick BMI calculator on the guide pages (v1.17).
+/* BMI4U - quick BMI calculator on the guide pages (v1.17; v1.25 starts in the unit marked .on).
    Shows the BMI, the WHO category and the Asian-Indian category,
    plus the healthy weight range for the entered height. */
 (function () {
   var form = document.getElementById('gdCalc');
   if (!form) return;
-  var unit = 'cm';
+  var onBtn = form.querySelector('.gd-units button.on');
+  var unit = onBtn ? onBtn.getAttribute('data-unit') : 'cm';
   var $ = function (id) { return document.getElementById(id); };
 
   form.querySelectorAll('.gd-units button').forEach(function (b) {

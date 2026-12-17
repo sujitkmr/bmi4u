@@ -119,3 +119,9 @@
 .gd-card li{font-size:15px;line-height:1.55;color:#33445f;padding:9px 0;border-top:1px solid #edf2f8}
 .gd-card li:first-child{border-top:0}
 .gd-card li strong{color:#123a7a}
+
+/* v1.25 height link chips */
+.gd-chips{display:flex;flex-wrap:wrap;gap:8px}
+.gd-chips a{display:inline-flex;align-items:baseline;gap:6px;border:1px solid #e1e9f4;border-radius:999px;padding:7px 13px;background:#fff;color:#123a7a!important;font-weight:700;font-size:14px;text-decoration:none!important}
+.gd-chips a small{font-size:12px;color:#6b7a91;font-weight:500}
+.gd-chips a:hover{border-color:#123a7a}
