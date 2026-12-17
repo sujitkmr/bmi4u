@@ -1,28 +1,44 @@
 {
-  "updated": "2026-12-17T20:19:57+05:30",
+  "updated": "2026-12-17T22:19:28+05:30",
   "scores": {
     "isl-mumbai-city-vs-mohun-bagan": {
       "status": "result",
       "summary": "Mumbai City and Mohun Bagan drew 2-2 in Mumbai",
       "teams": [
-        {"name": "Mumbai City FC", "short": "MCFC", "score": "2", "detail": "FT"},
-        {"name": "Mohun Bagan Super Giant", "short": "MBSG", "score": "2", "detail": "FT"}
+        {
+          "name": "Mumbai City FC",
+          "short": "MCFC",
+          "score": "2",
+          "detail": "FT"
+        },
+        {
+          "name": "Mohun Bagan Super Giant",
+          "short": "MBSG",
+          "score": "2",
+          "detail": "FT"
+        }
       ],
       "updatedAt": "2026-12-17T20:19:57+05:30",
       "source": "BMI4U (public match reports)"
     },
     "isl-bengaluru-vs-east-bengal": {
-      "status": "live",
-      "summary": "East Bengal lead Bengaluru 3-2 at the end of a lively first half",
+      "status": "result",
+      "summary": "Bengaluru FC and East Bengal drew 3-3 in a six-goal thriller",
       "teams": [
-        {"name": "Bengaluru FC", "short": "BFC", "score": "2", "detail": "45+3'"},
-        {"name": "East Bengal FC", "short": "EBFC", "score": "3", "detail": "45+3'"}
+        {
+          "name": "Bengaluru FC",
+          "short": "BFC",
+          "score": "3",
+          "detail": "FT"
+        },
+        {
+          "name": "East Bengal FC",
+          "short": "EBFC",
+          "score": "3",
+          "detail": "FT"
+        }
       ],
-      "highlights": [
-        {"label": "Bengaluru goals", "value": "Perovic 15', Venkatesh 45'"},
-        {"label": "East Bengal goals", "value": "Ramirez 23', Fernandes 29', Asif Khan 37'"}
-      ],
-      "updatedAt": "2026-12-17T20:19:57+05:30",
+      "updatedAt": "2026-12-17T22:19:28+05:30",
       "source": "BMI4U (public match reports)"
     }
   }
