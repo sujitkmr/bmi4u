@@ -80,12 +80,3 @@
   .sc-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .sc-dot { animation: none; } }
-
-/* v1.22 live widget (SportScore, free embed) */
-.sc-live { background: #fff; border-radius: 16px; box-shadow: 0 6px 24px rgba(18,58,122,.10); padding: 18px; margin-top: 18px; }
-.sc-live .sc-sub { display: flex; align-items: center; gap: 8px; }
-.sc-live .sc-dot { background: #e6483a; }
-.sc-live-frame iframe { display: block; width: 100%; height: 520px; border: 0; border-radius: 10px; background: #f4f6fb; }
-.sc-live-credit { font-size: .8rem; color: #5b6b85; margin-top: 8px; }
-.sc-live-credit a { color: #123a7a; font-weight: 600; }
-@media (max-width: 600px) { .sc-live { padding: 14px; } .sc-live-frame iframe { height: 460px; } }
