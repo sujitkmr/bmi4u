@@ -7,13 +7,15 @@
 
   /* ---------------------------------------------------------
      CONFIG
-     Set PARTNER_ENDPOINT to a URL that accepts a JSON POST
-     (your own API, Formspree, Google Apps Script, etc.).
-     While it is empty NOTHING is sent anywhere: the page just
-     moves on to the success page, and the details are logged
-     to the browser console for testing.
+     PARTNER_ENDPOINT receives a JSON POST and emails it.
+     v1.23: FormSubmit (no account needed) mails each application
+     to info@bmi4u.com. The inbox owner must click FormSubmit's
+     one-time activation email before mails start arriving.
+     If sending fails, the visitor's email app opens with the
+     application pre-filled, so no lead is lost.
      --------------------------------------------------------- */
-  var PARTNER_ENDPOINT = "";
+  var PARTNER_INBOX = "info@bmi4u.com";
+  var PARTNER_ENDPOINT = "https://formsubmit.co/ajax/" + PARTNER_INBOX;
   var SUCCESS_URL = "onboarding-success.html";
 
   var form = document.getElementById("partnerForm");
@@ -238,13 +240,27 @@
       details: details.value,
       termsAccepted: true,
       submittedAt: new Date().toISOString(),
-      source: "bmi4u.com/onboarding"
+      source: "bmi4u.com/onboarding",
+      _subject: "New BMI4U partner application: " + $("businessType").value + " - " + $("city").value,
+      _replyto: $("email").value,
+      _template: "table",
+      _captcha: "false"
     };
 
     if (!PARTNER_ENDPOINT) {
       console.warn("[BMI4U] PARTNER_ENDPOINT is not set, so this submission was NOT sent anywhere.", payload);
       goToSuccess(contactName);
       return;
+    }
+
+    function mailFallback(p) {
+      var lines = [
+        "Business type: " + p.businessType, "Address: " + p.address, "City: " + p.city,
+        "Pincode: " + p.pincode, "Contact: " + p.contactName, "Email: " + p.email,
+        "Mobile: " + p.mobile, "Partnership: " + p.partnershipType, "Details: " + p.details
+      ];
+      window.location.href = "mailto:" + PARTNER_INBOX + "?subject=" + encodeURIComponent(p._subject) +
+        "&body=" + encodeURIComponent(lines.join("\n"));
     }
 
     setBusy(true);
@@ -255,11 +271,16 @@
     })
       .then(function (response) {
         if (!response.ok) throw new Error("Request failed with status " + response.status);
+        return response.json().catch(function () { return {}; });
+      })
+      .then(function (data) {
+        if (data && String(data.success) === "false") throw new Error(data.message || "Not delivered");
         goToSuccess(contactName);
       })
       .catch(function () {
         setBusy(false);
-        showStatus("Sorry, we couldn't submit your details right now. Please try again, or email partnerships@bmi4u.com.");
+        mailFallback(payload);
+        showStatus("We couldn't send this automatically, so your email app is opening with your details filled in. Please press Send, or email " + PARTNER_INBOX + ".");
       });
   });
 })();
