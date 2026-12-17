@@ -15,6 +15,8 @@
      application pre-filled, so no lead is lost.
      --------------------------------------------------------- */
   var PARTNER_INBOX = "info@bmi4u.com";
+  /* v1.30: FormSubmit also sends a copy (_cc) to this inbox. */
+  var PARTNER_CC = "thewinningmind025@gmail.com";
   var PARTNER_ENDPOINT = "https://formsubmit.co/ajax/" + PARTNER_INBOX;
   var SUCCESS_URL = "onboarding-success.html";
 
@@ -243,6 +245,7 @@
       source: "bmi4u.com/onboarding",
       _subject: "New BMI4U partner application: " + $("businessType").value + " - " + $("city").value,
       _replyto: $("email").value,
+      _cc: PARTNER_CC,
       _template: "table",
       _captcha: "false"
     };
