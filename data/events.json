@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15",
+  "updated": "2026-12-17",
   "note": "Facts (name, date, venue) checked against official schedules. Descriptions are written by BMI4U. Times are IST.",
   "events": [
     {
@@ -8,6 +8,7 @@
       "sport": "cricket",
       "region": "india",
       "start": "2026-12-16",
+      "time": "14:00",
       "venue": "M. Chinnaswamy Stadium",
       "city": "Bengaluru",
       "state": "Karnataka",
@@ -61,6 +62,7 @@
       "sport": "cricket",
       "region": "india",
       "start": "2026-12-19",
+      "time": "14:00",
       "venue": "Narendra Modi Stadium",
       "city": "Ahmedabad",
       "state": "Gujarat",
@@ -90,11 +92,63 @@
       "url": "https://tatasteelworld25k.procam.in/"
     },
     {
+      "id": "isl-odisha-vs-kerala-blasters",
+      "name": "Odisha FC vs Kerala Blasters FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2026-12-20",
+      "venue": "Kalinga Stadium",
+      "city": "Bhubaneswar",
+      "state": "Odisha",
+      "country": "India",
+      "description": "Indian Super League game in Bhubaneswar, with Odisha at home to the Kerala Blasters.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "isl-mumbai-city-vs-inter-kashi",
+      "name": "Mumbai City FC vs Inter Kashi",
+      "sport": "football",
+      "region": "india",
+      "start": "2026-12-21",
+      "venue": "Andheri Sports Complex",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "country": "India",
+      "description": "Mumbai City host Inter Kashi in an Indian Super League match at Andheri.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "isl-east-bengal-vs-northeast-united",
+      "name": "East Bengal FC vs NorthEast United FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2026-12-21",
+      "venue": "Salt Lake Stadium (VYBK)",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "country": "India",
+      "description": "East Bengal take on NorthEast United at the Salt Lake Stadium in the Indian Super League.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
       "id": "ind-vs-sl-1st-t20i-rajkot",
       "name": "India vs Sri Lanka, 1st T20I",
       "sport": "cricket",
       "region": "india",
       "start": "2026-12-22",
+      "time": "19:00",
       "venue": "Saurashtra Cricket Association Stadium",
       "city": "Rajkot",
       "state": "Gujarat",
@@ -130,6 +184,7 @@
       "sport": "cricket",
       "region": "india",
       "start": "2026-12-24",
+      "time": "19:00",
       "venue": "Barabati Stadium",
       "city": "Cuttack",
       "state": "Odisha",
@@ -180,6 +235,7 @@
       "sport": "cricket",
       "region": "india",
       "start": "2026-12-27",
+      "time": "19:00",
       "venue": "MCA Stadium",
       "city": "Pune",
       "state": "Maharashtra",
@@ -244,17 +300,16 @@
       "url": "https://www.bcci.tv/"
     },
     {
-      "id": "isl-east-bengal-vs-fc-goa",
-      "name": "East Bengal FC vs FC Goa",
+      "id": "isl-chennaiyin-vs-odisha",
+      "name": "Chennaiyin FC vs Odisha FC",
       "sport": "football",
       "region": "india",
-      "start": "2027-01-09",
-      "time": "17:00",
-      "venue": "Salt Lake Stadium (VYBK)",
-      "city": "Kolkata",
-      "state": "West Bengal",
+      "start": "2027-01-08",
+      "venue": "Jawaharlal Nehru Stadium",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
       "country": "India",
-      "description": "Indian Super League match at Kolkata's Salt Lake Stadium.",
+      "description": "Indian Super League match in Chennai between Chennaiyin and Odisha.",
       "tags": [
         "ISL",
         "League match"
@@ -279,6 +334,24 @@
       "url": "https://www.bcci.tv/"
     },
     {
+      "id": "isl-east-bengal-vs-fc-goa",
+      "name": "East Bengal FC vs FC Goa",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-09",
+      "time": "17:00",
+      "venue": "Salt Lake Stadium (VYBK)",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "country": "India",
+      "description": "Indian Super League match at Kolkata's Salt Lake Stadium.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
       "id": "isl-mohun-bagan-vs-kerala-blasters",
       "name": "Mohun Bagan Super Giant vs Kerala Blasters FC",
       "sport": "football",
@@ -290,6 +363,23 @@
       "state": "West Bengal",
       "country": "India",
       "description": "Indian Super League fixture between two of the country's best-supported clubs.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "isl-kerala-blasters-vs-east-bengal",
+      "name": "Kerala Blasters FC vs East Bengal FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-16",
+      "venue": "Jawaharlal Nehru Stadium",
+      "city": "Kochi",
+      "state": "Kerala",
+      "country": "India",
+      "description": "The Kerala Blasters welcome East Bengal to Kochi, home of one of the loudest crowds in Indian football.",
       "tags": [
         "ISL",
         "League match"
@@ -329,6 +419,23 @@
         "Registration required"
       ],
       "url": "https://tatamumbaimarathon.procam.in/"
+    },
+    {
+      "id": "isl-mumbai-city-vs-northeast-united",
+      "name": "Mumbai City FC vs NorthEast United FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-17",
+      "venue": "Andheri Sports Complex",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "country": "India",
+      "description": "Indian Super League clash in Mumbai between Mumbai City and NorthEast United.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
     },
     {
       "id": "ind-vs-aus-1st-test-nagpur",
