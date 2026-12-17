@@ -106,3 +106,16 @@
   .gd-calc{padding:18px}
   .gd-sec h2{font-size:21px}
 }
+
+/* v1.24 trust layer: byline, sources, info card */
+.gd-byline{font-size:13px;color:#6b7a91;margin:0 0 22px;line-height:1.6}
+.gd-byline a{color:#123a7a;font-weight:600;text-decoration:underline}
+.gd-src-list{padding-left:22px;margin:0 0 8px}
+.gd-src-list li{font-size:14px;line-height:1.6;color:#33445f;margin-bottom:6px}
+.gd-src-list a{font-weight:500!important}
+.gd-card{background:#fff;border:1px solid #e1e9f4;border-radius:18px;padding:24px;box-shadow:0 10px 30px rgba(18,58,122,.08)}
+.gd-card h2{font-family:'Sora',sans-serif;font-size:20px;color:#123a7a;margin:0 0 12px}
+.gd-card ul{list-style:none;margin:0;padding:0}
+.gd-card li{font-size:15px;line-height:1.55;color:#33445f;padding:9px 0;border-top:1px solid #edf2f8}
+.gd-card li:first-child{border-top:0}
+.gd-card li strong{color:#123a7a}
