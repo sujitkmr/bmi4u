@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-17T18:19:46+05:30",
+  "updated": "2026-12-17T19:19:38+05:30",
   "scores": {
     "isl-mumbai-city-vs-mohun-bagan": {
-      "status": "live",
-      "summary": "Mumbai City lead Mohun Bagan 2-1 around the hour mark",
+      "status": "result",
+      "summary": "Mumbai City and Mohun Bagan drew 2-2",
       "teams": [
-        {"name": "Mumbai City FC", "short": "MCFC", "score": "2", "detail": "60'"},
-        {"name": "Mohun Bagan Super Giant", "short": "MBSG", "score": "1", "detail": "60'"}
+        {"name": "Mumbai City FC", "short": "MCFC", "score": "2", "detail": "FT"},
+        {"name": "Mohun Bagan Super Giant", "short": "MBSG", "score": "2", "detail": "FT"}
       ],
-      "updatedAt": "2026-12-17T18:19:46+05:30",
+      "updatedAt": "2026-12-17T19:19:38+05:30",
       "source": "BMI4U (public match reports)"
     }
   }
