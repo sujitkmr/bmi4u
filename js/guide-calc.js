@@ -1,4 +1,4 @@
-/* BMI4U - quick BMI calculator on the guide pages (v1.17; v1.25 starts in the unit marked .on).
+/* BMI4U - quick BMI calculator on the guide pages (v1.17; v1.25 starts in the unit marked .on; v1.28 Hindi text when data-lang="hi").
    Shows the BMI, the WHO category and the Asian-Indian category,
    plus the healthy weight range for the entered height. */
 (function () {
@@ -7,6 +7,14 @@
   var onBtn = form.querySelector('.gd-units button.on');
   var unit = onBtn ? onBtn.getAttribute('data-unit') : 'cm';
   var $ = function (id) { return document.getElementById(id); };
+  var HI = (form.getAttribute('data-lang') === 'hi');
+  var TXT = HI ? {
+    errH: 'कृपया 100 से 250 सेमी के बीच लंबाई डालें।', errW: 'कृपया 20 से 300 किलो के बीच वज़न डालें।',
+    cat: { 'Underweight': 'कम वज़न', 'Normal weight': 'सामान्य वज़न', 'Overweight': 'अधिक वज़न', 'Obese': 'मोटापा' },
+    asian: 'भारतीय', healthy: function (cm, lo, ha, hw) { return Math.round(cm) + ' सेमी के लिए स्वस्थ वज़न: <strong>' + lo + '–' + ha + ' किलो</strong> (भारतीय सीमा) या ' + lo + '–' + hw + ' किलो (WHO)।'; },
+    cta: 'अपनी मुफ़्त BMI रिपोर्ट, डाइट रिपोर्ट और डाइट चार्ट पाएं →'
+  } : null;
+
 
   form.querySelectorAll('.gd-units button').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -41,13 +49,21 @@
       ? parseFloat($('gdHeightCm').value)
       : ((parseFloat($('gdFt').value) || 0) * 12 + (parseFloat($('gdIn').value) || 0)) * 2.54;
     var kg = parseFloat($('gdWeight').value);
-    if (!(cm >= 100 && cm <= 250)) { err.textContent = 'Please enter a height between 100 and 250 cm (3\'4" to 8\'2").'; return; }
-    if (!(kg >= 20 && kg <= 300)) { err.textContent = 'Please enter a weight between 20 and 300 kg.'; return; }
+    if (!(cm >= 100 && cm <= 250)) { err.textContent = TXT ? TXT.errH : 'Please enter a height between 100 and 250 cm (3\'4" to 8\'2").'; return; }
+    if (!(kg >= 20 && kg <= 300)) { err.textContent = TXT ? TXT.errW : 'Please enter a weight between 20 and 300 kg.'; return; }
     var m = cm / 100;
     var bmi = kg / (m * m);
     var w = who(bmi), a = asian(bmi);
     var lo = 18.5 * m * m, hiAsian = 22.9 * m * m, hiWho = 24.9 * m * m;
     var r = $('gdResult');
+    if (TXT) {
+      r.innerHTML = '<div class="gd-result-bmi">' + bmi.toFixed(1) + '<small>kg/m²</small></div>' +
+        '<div class="gd-tags"><span class="gd-tag ' + w[1] + '">WHO: ' + TXT.cat[w[0]] + '</span><span class="gd-tag ' + a[1] + '">' + TXT.asian + ': ' + TXT.cat[a[0]] + '</span></div>' +
+        '<p>' + TXT.healthy(cm, lo.toFixed(1), hiAsian.toFixed(1), hiWho.toFixed(1)) + '</p><p><a href="index.html">' + TXT.cta + '</a></p>';
+      r.classList.add('show');
+      if (typeof window.gtag === 'function') window.gtag('event', 'guide_bmi_calculated', { page_path: location.pathname });
+      return;
+    }
     r.innerHTML =
       '<div class="gd-result-bmi">' + bmi.toFixed(1) + '<small>kg/m²</small></div>' +
       '<div class="gd-tags">' +
