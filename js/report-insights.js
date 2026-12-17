@@ -682,7 +682,7 @@ window.GymBMIInsights = (function () {
     D.tiles([
       { label: 'Healthy Weight Range', value: `${r0(c.minHealthy)} – ${r0(c.maxHealthy)} kg`, note: `The weight range that gives a healthy BMI (18.5-24.9) at your height. ${gapNote}`, color: C.green },
       { label: 'BMI Prime', value: f2(c.bmiPrime), note: 'Your BMI divided by 25, the upper healthy limit. A value from 0.74 to 0.99 is healthy; 1.00 or more means overweight.' },
-      { label: 'Asian BMI Category', value: c.asian, note: 'Asian and Indian guidelines use lower cut-offs (overweight from 23, obese from 25) because health risks begin at a lower BMI.', color: CAT[catKeyFor(c.bmi < 23 ? c.bmi : c.bmi < 25 ? 26 : 31)].color },
+      { label: 'Asian BMI Category', value: c.asian, note: 'Asian guidelines use lower cut-offs (overweight from 23, obese from 25) because health risks begin at a lower BMI.', color: CAT[catKeyFor(c.bmi < 23 ? c.bmi : c.bmi < 25 ? 26 : 31)].color },
       { label: 'Ponderal Index', value: `${f1(c.ponderal)} kg/m³`, note: 'Like BMI but uses height cubed, so it is fairer for very tall or short people. A typical adult value is 11 to 15.' },
       { label: 'Body Surface Area', value: `${f2(c.bsa)} m²`, note: 'The total outer surface of your body (Mosteller formula). Doctors use it to dose some medicines and judge metabolism.' },
       { label: 'Lean Body Mass', value: `${f1(c.lbm)} kg`, note: 'Your weight without body fat: muscle, bone, organs and water (Boer formula). More lean mass means a higher metabolism.' }
@@ -1290,7 +1290,7 @@ window.GymBMIInsights = (function () {
     ];
     if (c.catKey === 'overweight' || c.catKey === 'obese') rows.push(['Liver function test', 'Screens for fatty liver, common with extra weight', 'As advised by your doctor']);
     if (c.catKey === 'underweight') rows.push(['Complete blood count (CBC)', 'Checks for anaemia and nutrient deficiency', 'Once a year']);
-    rows.push(['Vitamin D and B12', 'Low levels are common in India and cause tiredness', 'As advised by your doctor']);
+    rows.push(['Vitamin D and B12', 'Low levels are common worldwide and cause tiredness', 'As advised by your doctor']);
     D.table(['Test', 'Why it matters', 'How often'], rows, [0.28, 0.47, 0.25]);
 
     D.section('Warning Signs: See a Doctor Promptly');
