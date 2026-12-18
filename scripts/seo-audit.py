@@ -58,5 +58,15 @@ for f in files:
         path=h.split('#')[0].split('?')[0]
         if path and not os.path.exists(os.path.join(root,path.lstrip('/'))): issues.append(f'broken link {h}')
     print(f"{f}: {'OK' if not issues else '; '.join(issues)}{' [noindex]' if noindex else ''}")
+import glob as _g
+alts={}
+for f in files:
+    h=open(os.path.join(root,f),encoding='utf-8').read()
+    u='https://bmi4u.com/' + ('' if f=='index.html' else f)
+    alts[u]={x for x in re.findall(r'hreflang="[^"]+" href="([^"]+)"',h) if x!=u}
+    if 'lang="hi"' in h[:300] and not alts[u]: print('HREFLANG missing on Hindi page', f)
+for u,o in alts.items():
+    for x in o:
+        if u not in alts.get(x,set()): print('HREFLANG not reciprocal', u, '->', x)
 for t,fs in titles.items():
     if len(fs)>1: print('DUPLICATE TITLE', t, fs)
