@@ -1,25 +1,7 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "note": "Facts (name, date, venue) checked against official schedules. Descriptions are written by BMI4U. Times are IST.",
   "events": [
-    {
-      "id": "ind-vs-sl-2nd-odi-bengaluru",
-      "name": "India vs Sri Lanka, 2nd ODI",
-      "sport": "cricket",
-      "region": "india",
-      "start": "2026-12-16",
-      "time": "14:00",
-      "venue": "M. Chinnaswamy Stadium",
-      "city": "Bengaluru",
-      "state": "Karnataka",
-      "country": "India",
-      "description": "The second match of India's three-game ODI series against Sri Lanka. A full day of 50-over cricket in Bengaluru.",
-      "tags": [
-        "ODI",
-        "International"
-      ],
-      "url": "https://www.bcci.tv/"
-    },
     {
       "id": "isl-mumbai-city-vs-mohun-bagan",
       "name": "Mumbai City FC vs Mohun Bagan Super Giant",
@@ -75,6 +57,24 @@
       "url": "https://www.bcci.tv/"
     },
     {
+      "id": "isl-odisha-vs-kerala-blasters",
+      "name": "Odisha FC vs Kerala Blasters FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2026-12-20",
+      "time": "19:30",
+      "venue": "Kalinga Stadium",
+      "city": "Bhubaneswar",
+      "state": "Odisha",
+      "country": "India",
+      "description": "Indian Super League game in Bhubaneswar, with Odisha at home to the Kerala Blasters.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
       "id": "tata-steel-world-25k-kolkata-2026",
       "name": "Tata Steel World 25K Kolkata",
       "sport": "running",
@@ -92,28 +92,12 @@
       "url": "https://tatasteelworld25k.procam.in/"
     },
     {
-      "id": "isl-odisha-vs-kerala-blasters",
-      "name": "Odisha FC vs Kerala Blasters FC",
-      "sport": "football",
-      "region": "india",
-      "start": "2026-12-20",
-      "venue": "Kalinga Stadium",
-      "city": "Bhubaneswar",
-      "state": "Odisha",
-      "country": "India",
-      "description": "Indian Super League game in Bhubaneswar, with Odisha at home to the Kerala Blasters.",
-      "tags": [
-        "ISL",
-        "League match"
-      ],
-      "url": "https://www.indiansuperleague.com/"
-    },
-    {
       "id": "isl-mumbai-city-vs-inter-kashi",
       "name": "Mumbai City FC vs Inter Kashi",
       "sport": "football",
       "region": "india",
       "start": "2026-12-21",
+      "time": "17:00",
       "venue": "Andheri Sports Complex",
       "city": "Mumbai",
       "state": "Maharashtra",
@@ -131,11 +115,30 @@
       "sport": "football",
       "region": "india",
       "start": "2026-12-21",
+      "time": "19:30",
       "venue": "Salt Lake Stadium (VYBK)",
       "city": "Kolkata",
       "state": "West Bengal",
       "country": "India",
       "description": "East Bengal take on NorthEast United at the Salt Lake Stadium in the Indian Super League.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "isl-bengaluru-vs-punjab",
+      "name": "Bengaluru FC vs Punjab FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2026-12-22",
+      "time": "17:00",
+      "venue": "Sree Kanteerava Stadium",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "country": "India",
+      "description": "Afternoon Indian Super League match in Bengaluru, with Punjab FC the visitors.",
       "tags": [
         "ISL",
         "League match"
@@ -248,23 +251,6 @@
       "url": "https://www.bcci.tv/"
     },
     {
-      "id": "ind-vs-zim-1st-odi-kolkata",
-      "name": "India vs Zimbabwe, 1st ODI",
-      "sport": "cricket",
-      "region": "india",
-      "start": "2027-01-03",
-      "venue": "Eden Gardens",
-      "city": "Kolkata",
-      "state": "West Bengal",
-      "country": "India",
-      "description": "India start the new year with an ODI series against Zimbabwe, opening at Eden Gardens.",
-      "tags": [
-        "ODI",
-        "International"
-      ],
-      "url": "https://www.bcci.tv/"
-    },
-    {
       "id": "isl-bengaluru-vs-kerala-blasters",
       "name": "Bengaluru FC vs Kerala Blasters FC",
       "sport": "football",
@@ -281,6 +267,23 @@
         "League match"
       ],
       "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "ind-vs-zim-1st-odi-kolkata",
+      "name": "India vs Zimbabwe, 1st ODI",
+      "sport": "cricket",
+      "region": "india",
+      "start": "2027-01-03",
+      "venue": "Eden Gardens",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "country": "India",
+      "description": "India start the new year with an ODI series against Zimbabwe, opening at Eden Gardens.",
+      "tags": [
+        "ODI",
+        "International"
+      ],
+      "url": "https://www.bcci.tv/"
     },
     {
       "id": "ind-vs-zim-2nd-odi-hyderabad",
@@ -300,16 +303,53 @@
       "url": "https://www.bcci.tv/"
     },
     {
+      "id": "isl-punjab-vs-inter-kashi",
+      "name": "Punjab FC vs Inter Kashi",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-07",
+      "time": "19:30",
+      "venue": "Jawaharlal Nehru Stadium",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "country": "India",
+      "description": "Punjab FC play this home Indian Super League game in Delhi against Inter Kashi.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
       "id": "isl-chennaiyin-vs-odisha",
       "name": "Chennaiyin FC vs Odisha FC",
       "sport": "football",
       "region": "india",
       "start": "2027-01-08",
+      "time": "19:30",
       "venue": "Jawaharlal Nehru Stadium",
       "city": "Chennai",
       "state": "Tamil Nadu",
       "country": "India",
       "description": "Indian Super League match in Chennai between Chennaiyin and Odisha.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "isl-east-bengal-vs-fc-goa",
+      "name": "East Bengal FC vs FC Goa",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-09",
+      "time": "17:00",
+      "venue": "Salt Lake Stadium (VYBK)",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "country": "India",
+      "description": "Indian Super League match at Kolkata's Salt Lake Stadium.",
       "tags": [
         "ISL",
         "League match"
@@ -334,24 +374,6 @@
       "url": "https://www.bcci.tv/"
     },
     {
-      "id": "isl-east-bengal-vs-fc-goa",
-      "name": "East Bengal FC vs FC Goa",
-      "sport": "football",
-      "region": "india",
-      "start": "2027-01-09",
-      "time": "17:00",
-      "venue": "Salt Lake Stadium (VYBK)",
-      "city": "Kolkata",
-      "state": "West Bengal",
-      "country": "India",
-      "description": "Indian Super League match at Kolkata's Salt Lake Stadium.",
-      "tags": [
-        "ISL",
-        "League match"
-      ],
-      "url": "https://www.indiansuperleague.com/"
-    },
-    {
       "id": "isl-mohun-bagan-vs-kerala-blasters",
       "name": "Mohun Bagan Super Giant vs Kerala Blasters FC",
       "sport": "football",
@@ -370,16 +392,53 @@
       "url": "https://www.indiansuperleague.com/"
     },
     {
+      "id": "isl-mumbai-city-vs-odisha",
+      "name": "Mumbai City FC vs Odisha FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-12",
+      "time": "19:30",
+      "venue": "Andheri Sports Complex",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "country": "India",
+      "description": "A midweek Indian Super League night game at Andheri between Mumbai City and Odisha.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
       "id": "isl-kerala-blasters-vs-east-bengal",
       "name": "Kerala Blasters FC vs East Bengal FC",
       "sport": "football",
       "region": "india",
       "start": "2027-01-16",
+      "time": "19:30",
       "venue": "Jawaharlal Nehru Stadium",
       "city": "Kochi",
       "state": "Kerala",
       "country": "India",
       "description": "The Kerala Blasters welcome East Bengal to Kochi, home of one of the loudest crowds in Indian football.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "isl-mumbai-city-vs-northeast-united",
+      "name": "Mumbai City FC vs NorthEast United FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-17",
+      "time": "19:30",
+      "venue": "Andheri Sports Complex",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "country": "India",
+      "description": "Indian Super League clash in Mumbai between Mumbai City and NorthEast United.",
       "tags": [
         "ISL",
         "League match"
@@ -421,23 +480,6 @@
       "url": "https://tatamumbaimarathon.procam.in/"
     },
     {
-      "id": "isl-mumbai-city-vs-northeast-united",
-      "name": "Mumbai City FC vs NorthEast United FC",
-      "sport": "football",
-      "region": "india",
-      "start": "2027-01-17",
-      "venue": "Andheri Sports Complex",
-      "city": "Mumbai",
-      "state": "Maharashtra",
-      "country": "India",
-      "description": "Indian Super League clash in Mumbai between Mumbai City and NorthEast United.",
-      "tags": [
-        "ISL",
-        "League match"
-      ],
-      "url": "https://www.indiansuperleague.com/"
-    },
-    {
       "id": "ind-vs-aus-1st-test-nagpur",
       "name": "India vs Australia, 1st Test",
       "sport": "cricket",
@@ -453,6 +495,24 @@
         "Border-Gavaskar Trophy"
       ],
       "url": "https://www.bcci.tv/"
+    },
+    {
+      "id": "isl-punjab-vs-northeast-united",
+      "name": "Punjab FC vs NorthEast United FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-22",
+      "time": "19:30",
+      "venue": "Jawaharlal Nehru Stadium",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "country": "India",
+      "description": "The first match of the second half of the Indian Super League season, played in Delhi.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
     },
     {
       "id": "ind-vs-aus-2nd-test-chennai",
