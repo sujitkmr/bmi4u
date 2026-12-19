@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "note": "Facts (name, date, venue) checked against official schedules. Descriptions are written by BMI4U. Times are IST.",
   "events": [
     {
@@ -508,6 +508,42 @@
       "state": "Delhi",
       "country": "India",
       "description": "The first match of the second half of the Indian Super League season, played in Delhi.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "isl-inter-kashi-vs-bengaluru",
+      "name": "Inter Kashi vs Bengaluru FC",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-23",
+      "time": "17:00",
+      "venue": "Shree Shiv Chhatrapati Sports Complex",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "country": "India",
+      "description": "Inter Kashi meet Bengaluru FC in Pune on the opening weekend of the second phase of the Indian Super League.",
+      "tags": [
+        "ISL",
+        "League match"
+      ],
+      "url": "https://www.indiansuperleague.com/"
+    },
+    {
+      "id": "isl-kerala-blasters-vs-mohun-bagan",
+      "name": "Kerala Blasters FC vs Mohun Bagan Super Giant",
+      "sport": "football",
+      "region": "india",
+      "start": "2027-01-23",
+      "time": "19:30",
+      "venue": "Jawaharlal Nehru Stadium",
+      "city": "Kochi",
+      "state": "Kerala",
+      "country": "India",
+      "description": "Saturday night Indian Super League game in Kochi, with the Kerala Blasters at home to Mohun Bagan.",
       "tags": [
         "ISL",
         "League match"
