@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "note": "Facts (name, date, venue) checked against official schedules. Descriptions are written by BMI4U. Times are IST.",
   "events": [
     {
@@ -37,24 +37,6 @@
         "League match"
       ],
       "url": "https://www.indiansuperleague.com/"
-    },
-    {
-      "id": "ind-vs-sl-3rd-odi-ahmedabad",
-      "name": "India vs Sri Lanka, 3rd ODI",
-      "sport": "cricket",
-      "region": "india",
-      "start": "2026-12-19",
-      "time": "14:00",
-      "venue": "Narendra Modi Stadium",
-      "city": "Ahmedabad",
-      "state": "Gujarat",
-      "country": "India",
-      "description": "The final ODI of the series, played at the world's largest cricket stadium.",
-      "tags": [
-        "ODI",
-        "International"
-      ],
-      "url": "https://www.bcci.tv/"
     },
     {
       "id": "isl-odisha-vs-kerala-blasters",
@@ -284,6 +266,23 @@
         "International"
       ],
       "url": "https://www.bcci.tv/"
+    },
+    {
+      "id": "chennai-marathon-2027",
+      "name": "Freshworks Chennai Marathon 2027",
+      "sport": "running",
+      "region": "india",
+      "start": "2027-01-03",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "country": "India",
+      "description": "Chennai's big city run, with full marathon, 32 km, half marathon and 10K races. A good first-week-of-the-year goal for runners.",
+      "tags": [
+        "42 km",
+        "Road race",
+        "Registration required"
+      ],
+      "url": "https://thechennaimarathon.com/"
     },
     {
       "id": "ind-vs-zim-2nd-odi-hyderabad",
